@@ -2,7 +2,21 @@
 
 > 恢复工作时先读“下次从哪里继续”。实验命令与数值见 `EXPERIMENT_LOG.md`。
 
-## 状态：第二轮验收完成（2026-12-14）；第一轮见下表
+## 状态：第三轮（围绕 0.495 最佳方案的增量优化）完成，待真实校准与人工提交决策（2026-12-14）
+
+### 第三轮（详见 `docs/ROUND3_FRP5_OPTIMIZATION_20261214.md`、`kaggle_frp5/README.md`）
+
+| 项 | 状态 | 产出 |
+|---|---|---|
+| R3-A 最佳基线证据 | 完成（待在线核实） | 0.495 = `casmi26-nightly-frp5-20261119`，提交 58552147；还原到 `kaggle_frp5/baseline/`，附每个 cell 的 sha256 |
+| R3-B overlay v2 | 完成 | `kaggle_frp5/overlay_v2.py`：baseline 预设与原 cell 27 逐字节一致；质量守卫、评分口径去重、加权熵 TAU 0.70 |
+| R3-C 变体与校准 | 完成 | 5 个变体 notebook、真实挂载库校准 notebook（需手动运行）、支配关系分析 |
+| R3-D 层审查与文档 | 完成 | `reports/frp5_overlay/layer_review/`（F1–F5）；83 项测试 OK（1 skip） |
+
+检查点：基线 notebook sha256 `9e1e1cfd…`；变体与 overlay 源码的哈希见 `kaggle_frp5/variants/manifest.json`。
+本轮没有真实数据上的新分数；所有合成测试只验证行为。
+
+## 第二轮状态：验收完成（2026-12-14）；第一轮见下表
 
 | 阶段 | 状态 | 产出 |
 |---|---|---|
@@ -32,6 +46,8 @@
 - 按要求未改 main、未合并、未创建或提交 Kaggle 预测、未使用付费算力。
 
 ## 下次从哪里继续
+
+- 第三轮后：先在 Kaggle CPU 上手动运行 `kaggle_frp5/calibration/` 的 notebook，把输出放到 `reports/frp5_overlay/real/`；再决定是否提交变体（建议顺序 resilient → guarded_resilient → entropy070_resilient）。比赛最终截止 2026-12-14 23:59 UTC。
 
 0. 首选：在 Kaggle 已有环境手动运行 `kaggle_audit/casmi_offline_audit.ipynb`（说明见 `kaggle_audit/README.md`），或在本地有数据时运行 `python -m casmi_exp real-audit --data-dir data --external <coconut> [--recipe <final_selection.json>]`。
 1. 放入真实数据：`data/train.parquet`、`data/test.parquet`、`external/coconut_structures.parquet`（命令见根 README）。

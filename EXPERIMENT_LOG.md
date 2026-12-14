@@ -31,3 +31,17 @@
 | 05:4x | `python -m unittest discover -s tests` | 68 项 OK（skipped=1：`No prepared data`） | 新增 25 项 |
 
 两次干净重跑与提交前 scratchpad 运行数值逐位一致。未运行任何真实数据实验或 Kaggle 操作。
+
+## 第三轮（2026-12-14，围绕 0.495 FRP5；无真实数据、无 Kaggle 访问）
+
+| 时间 (UTC) | 命令 / 动作 | 结果 | 说明 |
+|---|---|---|---|
+| 08:2x | `curl` Kaggle API（只读，列比赛文件） | 401 Unauthenticated | 容器中无令牌；未请求凭据 |
+| 08:28 | `python kaggle_frp5/extract_baseline.py` | 39 cells / 20 code；notebook sha256 9e1e1cfd… | 来自 me8ldr 9244d7e 的 analog notebook，去掉末尾 2 个 cell |
+| 09:3x | `python -m unittest tests.test_frp5_overlay` | baseline 预设与原 cell 27 逐字节一致；确认两处缺陷（质量不符的提升；同一结构换写法造成重复，会触发 cell 38 断言） | 手工小样本 |
+| 09:4x | 合成压力测试（20 万参考谱、8.5 万个候选对） | cosine 4.2 s；加权熵 7.6 s；RSS 约 540 MB | 合成，只用于评估耗时 |
+| 09:5x | `python kaggle_frp5/overlay_decision.py` | 加权熵 TAU 0.65/0.70 在三项比率上都不差于当前设置 | 输入为 me8ldr 的真实数据离线校准 JSON |
+| 10:0x | `python -m unittest discover -s tests` | 83 项 OK（skipped=1） | |
+
+后台静态审查（层审查报告）：F1 cell 38 会把任何层失败变成整次运行失败（已核对第 40–49 行）；F2–F5 见报告。
+未运行：任何真实数据实验、Kaggle 运行或提交。

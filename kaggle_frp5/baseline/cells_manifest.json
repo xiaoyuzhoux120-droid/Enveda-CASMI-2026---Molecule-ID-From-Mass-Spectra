@@ -1,0 +1,285 @@
+{
+ "source": {
+  "ref": "origin/claude/project-thread-me8ldr",
+  "commit": "9244d7e30813bc1fecd91a6e6c86e2c66a725fc1",
+  "path": "research/spectral_matching/kaggle_analog_v1/casmi26-nightly-analog-20261124.ipynb",
+  "sha256": "3cb7f39dea19b7ffd88d5e3d07b4a66909125343138bbe0a781b0ddb1a627e2a",
+  "dropped_trailing_cells": 2
+ },
+ "notebook_sha256": "9e1e1cfd64d2c0ec99c466fea0aeadb4297796c92f2885b8ef4c916e0927a753",
+ "cells": [
+  {
+   "index": 0,
+   "type": "markdown",
+   "sha256": "3c37ea130d18a12f1d7b7cf860876b48f4def06a59d3904b03a8501aeb95c0ba",
+   "chars": 5959,
+   "first_line": "# CASMI26 · LB 0.495 · neighbour network + learned fragment re-ranker + P5 tail"
+  },
+  {
+   "index": 1,
+   "type": "markdown",
+   "sha256": "91272b8d4b58a4a08eb71665aedbb37572f2964fff153422262d1bd6e0f270d1",
+   "chars": 3166,
+   "first_line": "# CASMI26 LB 0.484 | Peaks to Structures + ExtLib"
+  },
+  {
+   "index": 2,
+   "type": "markdown",
+   "sha256": "5909c98a6b6bb1294058e8e80ef9e314adc2241afbcbe5bb486459b094677958",
+   "chars": 3437,
+   "first_line": "## What we tried that did not work"
+  },
+  {
+   "index": 3,
+   "type": "markdown",
+   "sha256": "8a823b55c493f7a2669c8245966e2b0b27e9683afcb0442120ca274628cc064d",
+   "chars": 466,
+   "first_line": "# 🏆 [0.485+ SOTA] CASMI26: From Peaks to Structures"
+  },
+  {
+   "index": 4,
+   "type": "markdown",
+   "sha256": "1e607d34034e85eae0e3448e7bef994c1b8feab6d66cafc083c6b0c1dc97abd5",
+   "chars": 1319,
+   "first_line": "# CASMI26 · 0.480 —— 公开 0.479 最强配方 + 私有神经模型分数集成（开源版）"
+  },
+  {
+   "index": 5,
+   "type": "markdown",
+   "sha256": "37ee00d683690d15ac005c43a03a71165bad433db6cd549fe65a1442f8876725",
+   "chars": 1341,
+   "first_line": "# LB 0.480+ В· Variant M Core + PubChem Documentation Prior (Ranks 2вЂ“25) + In-Pool InChIKey14 Dedu"
+  },
+  {
+   "index": 6,
+   "type": "code",
+   "sha256": "46243fcc394d3ad1cbd14818c15b8fd36ccc32e87f8affabc13fb3f3ea1fdbfa",
+   "chars": 3325,
+   "first_line": "# в”Ђв”Ђ Configuration в”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”"
+  },
+  {
+   "index": 7,
+   "type": "code",
+   "sha256": "5f407becd26523267665876fd8eca7f590921305f30e84c9ecc312b89765a857",
+   "chars": 6350,
+   "first_line": "# в”Ђв”Ђ Session: paths, run mode, design tokens and small display helpers в”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв"
+  },
+  {
+   "index": 8,
+   "type": "markdown",
+   "sha256": "38ff07932f502cc34bbbe8442c824e07cb4a89f6cbe891e517e8af0d8f4b08dd",
+   "chars": 772,
+   "first_line": "## 1. The field"
+  },
+  {
+   "index": 9,
+   "type": "code",
+   "sha256": "a39902b5293e44366a19d37d142ad6f9bf01e7350a5d97ec5d850cc78a4f8ff0",
+   "chars": 2467,
+   "first_line": "# House style for our own figures (engine/33_style.py at repo commit 4ebb73e9, without its ink and g"
+  },
+  {
+   "index": 10,
+   "type": "code",
+   "sha256": "c4f88296f5f2444a1553d0f1b02f2dc517a63ca586c83a1a07f07794dd5f2391",
+   "chars": 22695,
+   "first_line": "# The field as the Code tab showed it on 2026-10-28 07:48 UTC: every public notebook with a displaye"
+  },
+  {
+   "index": 11,
+   "type": "markdown",
+   "sha256": "8ade980acaaf0ef138f33698031711baa46aac2a7f859330f1cd1850c38a1a87",
+   "chars": 5402,
+   "first_line": "*Figure 1. Public scores as the Code tab shows them (the best over each notebook's versions), 0.40 a"
+  },
+  {
+   "index": 12,
+   "type": "markdown",
+   "sha256": "bea501105cac1fba7cc57af83bcd538c30a0ec0105448817327828ed50aa83dc",
+   "chars": 747,
+   "first_line": "## 3. The pipeline"
+  },
+  {
+   "index": 13,
+   "type": "code",
+   "sha256": "4f2e1794c8025bba19c85eeda8e79597014b936e2f7e301b7fb58c9522fb7c14",
+   "chars": 529460,
+   "first_line": "# в”Ђв”Ђ Pinned sources (generated; hidden in the viewer) в”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђ"
+  },
+  {
+   "index": 14,
+   "type": "code",
+   "sha256": "43ebebd1ac4f9d788d490ea21b92dfeda70f31402d48ac84a40dffb4f5262372",
+   "chars": 14413,
+   "first_line": "# в”Ђв”Ђ Stage machinery: process runner, compact trace, and the four stage functions в”Ђв”Ђв”Ђв”Ђв”"
+  },
+  {
+   "index": 15,
+   "type": "code",
+   "sha256": "0323f9663d876f8d3b4fb355f4e4a30f26d6e890479422e3a49314e0006d6d09",
+   "chars": 27312,
+   "first_line": "from pathlib import Path"
+  },
+  {
+   "index": 16,
+   "type": "code",
+   "sha256": "5d284844e47ea82fedaa6a5caf86c05a280daf7e25d9752315f2fb863ed8386a",
+   "chars": 4543,
+   "first_line": "BUNDLE = materialise_sources()"
+  },
+  {
+   "index": 17,
+   "type": "code",
+   "sha256": "bf1a5c4eb5837a55be1a04544a63669caa6ae2bbe49753648e93d0e85ce1cbc1",
+   "chars": 1628,
+   "first_line": "import sys, traceback"
+  },
+  {
+   "index": 18,
+   "type": "code",
+   "sha256": "bf3e40abb1b41a5532c06cce4b3f6c374e3b2cd2b95745136c200a7e8d2c0112",
+   "chars": 11520,
+   "first_line": "from pathlib import Path"
+  },
+  {
+   "index": 19,
+   "type": "code",
+   "sha256": "ad49c2840a20afa535528824190142a71d2d6329f467bd6eb48bd92a47f307f0",
+   "chars": 1369,
+   "first_line": "import traceback"
+  },
+  {
+   "index": 20,
+   "type": "markdown",
+   "sha256": "2d43ba566a72b4e4291eabeb26168c7323ee487854a029dfc452a357d2dbd597",
+   "chars": 533,
+   "first_line": "## v8 · timsTOF mass-accuracy prior (table for ranks 2–25)"
+  },
+  {
+   "index": 21,
+   "type": "code",
+   "sha256": "ae77c4d456d2d04008eeb5db97fc4a868c35e797b0327a4a77dbec2d4131f378",
+   "chars": 2639,
+   "first_line": "# ── v8 · mass prior table (MASS_PEN / MASS_PPM; empty when off) ───────────────────────────────────"
+  },
+  {
+   "index": 22,
+   "type": "code",
+   "sha256": "1d12fe1bfc88272e78e2cfe48fd790edf893cf4fa30d9b6d7c323236abcff9bc",
+   "chars": 15332,
+   "first_line": "LIB_MAX = {}"
+  },
+  {
+   "index": 23,
+   "type": "markdown",
+   "sha256": "62a395584c59a8dbbb8d6402eb46682d2606997c0283e11b2c9acaa0504d957b",
+   "chars": 955,
+   "first_line": "## v8 · Mass rank-1 rule, then the learned isomer reranker"
+  },
+  {
+   "index": 24,
+   "type": "code",
+   "sha256": "4ee19d4a3304a8798c599cf3f4704cc5bd99e1af8e2c835c591e67529ecc304e",
+   "chars": 109150,
+   "first_line": "# ── v8 · mass rank-1 rule + learned isomer reranker (romanrozen), guarded and checked ─────────────"
+  },
+  {
+   "index": 25,
+   "type": "markdown",
+   "sha256": "29424098da401d43efcd5c3fdf9fa93a10c08bec18151d72bd74aecba3719905",
+   "chars": 1217,
+   "first_line": "## Ours · 1: neighbour-network rerank (N-1c, lambda 0.35, variant D-L1)"
+  },
+  {
+   "index": 26,
+   "type": "code",
+   "sha256": "4df534788d14b25ac0d98bd4b61c5ea753c28e986d02c61cc9badc82214dd259",
+   "chars": 30578,
+   "first_line": "_NNET_NOTEBOOK = True"
+  },
+  {
+   "index": 27,
+   "type": "code",
+   "sha256": "2ee1ffffe891c7813047ca262a0536747d3ec30445aa82f2c3bce3e2aabc1b33",
+   "chars": 11257,
+   "first_line": "# ===== 0.500 APEX OVERLAY: DUAL-BAND EXTERNAL SPECTRAL LIBRARY RANK-1 PROMOTION ====="
+  },
+  {
+   "index": 28,
+   "type": "markdown",
+   "sha256": "7721bf73dad85f205fa524d93ccdd398bdb670bdba4fb8201704821d90f84a7d",
+   "chars": 696,
+   "first_line": "## 4. What this run did"
+  },
+  {
+   "index": 29,
+   "type": "code",
+   "sha256": "8b27439af6ea9cae4b664e3aa9098befc011361eea92433b15e7a7a1bfbe96e6",
+   "chars": 2549,
+   "first_line": "# What each layer did in this run, read from the files the stages wrote."
+  },
+  {
+   "index": 30,
+   "type": "markdown",
+   "sha256": "4900f6375eb2f74bd383a37167fd5d7b85258a73fdfa9f1b2255f14f037f4469",
+   "chars": 2493,
+   "first_line": "## 5. Every submission of this pipeline"
+  },
+  {
+   "index": 31,
+   "type": "markdown",
+   "sha256": "297dfe1096eed05088424b62ccd39add1853620d5b6ff766b913cd5b22b8848e",
+   "chars": 2043,
+   "first_line": "## 6. Run it yourself"
+  },
+  {
+   "index": 32,
+   "type": "markdown",
+   "sha256": "747d46835db0d5e76d9a71a30f692d8b505aa035578bdcbbc8a57a3813b77dae",
+   "chars": 1257,
+   "first_line": "## 7. What we concluded"
+  },
+  {
+   "index": 33,
+   "type": "markdown",
+   "sha256": "5e9dca292b6d9e7b0226cf284490ece0988528348e4dced3b3fd1aa452d94f5a",
+   "chars": 4744,
+   "first_line": "## 8. Credits"
+  },
+  {
+   "index": 34,
+   "type": "markdown",
+   "sha256": "fd2c43863163a9fdc1f0b30fb6b71e7ea3c6c4f3cb8f3475796e5b23f997190f",
+   "chars": 622,
+   "first_line": "## Ours · 2: FR 3-25, a learned fragment re-ranker on ranks 3-25"
+  },
+  {
+   "index": 35,
+   "type": "code",
+   "sha256": "0bc261f74900f41ee63e721e2201e6f5199dd7b19f0fbe418b6dfed8bcb0a4a6",
+   "chars": 18782,
+   "first_line": "# ── H-A-111 s2c follow-up: FR 3-25 rerank, own weights (W = 3.0): learned fragment re-ranker on ran"
+  },
+  {
+   "index": 36,
+   "type": "markdown",
+   "sha256": "64fef6428eebcf15707f4db91754c0f26dd5c30480fd1af07985c5d0cbde8b10",
+   "chars": 758,
+   "first_line": "## Ours · 3: P5 tail, new Engine 1 candidates on ranks 3-25"
+  },
+  {
+   "index": 37,
+   "type": "code",
+   "sha256": "f7d17ec46ce36e3394ef2416ed1164e2eb36b05c7fd3865979096f71911fe005",
+   "chars": 28214,
+   "first_line": "# ── H-A-130 s5: P5 tail fix - Engine 1 parents \"transformable first\", new generated candidates on r"
+  },
+  {
+   "index": 38,
+   "type": "code",
+   "sha256": "f3a3fb7433431d408f6801b04b388498e2673136d4d429a71fc014fbd1a0963e",
+   "chars": 5244,
+   "first_line": "# Reproduction checks only: original TaeyangV2 ranking cells are unchanged."
+  }
+ ]
+}

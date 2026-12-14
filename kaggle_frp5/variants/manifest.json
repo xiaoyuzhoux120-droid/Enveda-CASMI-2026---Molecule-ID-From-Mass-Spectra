@@ -1,0 +1,48 @@
+{
+ "baseline_notebook_sha256": "9e1e1cfd64d2c0ec99c466fea0aeadb4297796c92f2885b8ef4c916e0927a753",
+ "overlay_v2_sha256": "e34c6e273518eb77633385532adf5152e8ce8e2736ea76dc41cfb7ec76ed8251",
+ "variants": {
+  "guarded": {
+   "notebook": "kaggle_frp5/variants/guarded/casmi26-frp5-overlay-guarded-20261214.ipynb",
+   "sha256": "e66be765e9ecd598826a0f3e03fd8337d93148e6fe7ad2817f2a4d854b3b2d5c",
+   "changed_baseline_code_cells": [
+    27
+   ],
+   "note": "Original cosine overlay (sqrt cosine 0.015 Da, TAU 0.80) plus two rank-1 safety rules: no promotion of a structure whose mass disagrees with the query neutral mass, and removal of every existing entry with the promoted structure's metric identity."
+  },
+  "entropy070": {
+   "notebook": "kaggle_frp5/variants/entropy070/casmi26-frp5-overlay-entropy070-20261214.ipynb",
+   "sha256": "2a12f279f2c9554bfe538fa5eb7472f2630f956c708fdcce55cc672a9d0aab10",
+   "changed_baseline_code_cells": [
+    27
+   ],
+   "note": "Weighted spectral entropy (0.01 Da) with TAU 0.70 instead of sqrt cosine TAU 0.80, plus the same two safety rules. TAU chosen on the train.parquet overlay calibration (research/spectral_matching)."
+  },
+  "resilient": {
+   "notebook": "kaggle_frp5/variants/resilient/casmi26-frp5-resilient-checks-20261214.ipynb",
+   "sha256": "8d682417036beba8728130f1229b3d614d8f86428087d57d96848c38b1d14ca9",
+   "changed_baseline_code_cells": [
+    38
+   ],
+   "note": "Cell 38 only: assertions on input pins and layer status (network, FR 3-25, P5 applied) are recorded as warnings in release_validation.json instead of stopping the notebook. If every layer applies, the submission is byte-identical to the 0.495 run; if one fails, a valid earlier-layer file is scored instead of a failed run. Format and metric-identity assertions are unchanged."
+  },
+  "guarded_resilient": {
+   "notebook": "kaggle_frp5/variants/guarded_resilient/casmi26-frp5-guarded-resilient-20261214.ipynb",
+   "sha256": "0468aeec9e62842076b2765a4837d3350edda441bf78a5f1d82663c444d56283",
+   "changed_baseline_code_cells": [
+    27,
+    38
+   ],
+   "note": "The guarded overlay (cell 27) and the resilient checks (cell 38) together."
+  },
+  "entropy070_resilient": {
+   "notebook": "kaggle_frp5/variants/entropy070_resilient/casmi26-frp5-entropy070-resilient-20261214.ipynb",
+   "sha256": "92d902578f02fde39ef0e32008045f82247b0dcb840eb1224997bd2522e1b69c",
+   "changed_baseline_code_cells": [
+    27,
+    38
+   ],
+   "note": "The entropy070 overlay (cell 27) and the resilient checks (cell 38) together."
+  }
+ }
+}
