@@ -56,6 +56,38 @@ def file_digest(path, limit=None):
             'partial': bool(limit and read < path.stat().st_size)}
 
 
+def data_kind(train_path):
+    """'synthetic' when the data directory carries SYNTHETIC.json, else 'real'.
+
+    An unmarked file whose sources look synthetic is refused, so synthetic scores
+    can never be filed as real ones.
+    """
+    train_path = Path(train_path)
+    if (train_path.parent / 'SYNTHETIC.json').exists():
+        return 'synthetic'
+    if train_path.exists():
+        import pyarrow.parquet as pq
+        handle = pq.ParquetFile(train_path)
+        if 'ingest_lib' in handle.schema_arrow.names and handle.metadata.num_row_groups:
+            sources = set(handle.read_row_group(0, columns=['ingest_lib']).column(0).to_pylist())
+            if any(isinstance(s, str) and s.startswith('synth-') for s in sources):
+                raise ValueError(f'{train_path} looks synthetic but has no SYNTHETIC.json marker')
+    return 'real'
+
+
+def kind_directory(output_root, kind):
+    """Results are always filed under <output_root>/<kind>; a root that names the
+    other kind is refused."""
+    root = Path(output_root)
+    other = 'real' if kind == 'synthetic' else 'synthetic'
+    for part in (p.lower() for p in root.parts):
+        if other == 'synthetic' and 'synthetic' in part:
+            raise ValueError(f'Real-data results cannot be written under {root} (path names synthetic)')
+        if other == 'real' and (part == 'real' or part.startswith('real_') or part.startswith('real-')):
+            raise ValueError(f'Synthetic results cannot be written under {root} (path names real)')
+    return root if root.name == kind else root / kind
+
+
 def environment(config):
     versions = {}
     for name in PACKAGES:
@@ -68,11 +100,12 @@ def environment(config):
         if value:
             data[key] = file_digest(value, limit=256 << 20)
     marker = Path(config['data']['train']).parent / 'SYNTHETIC.json'
+    kind = data_kind(config['data']['train'])
     return {'git_commit': _git('rev-parse', 'HEAD'), 'git_branch': _git('rev-parse', '--abbrev-ref', 'HEAD'),
             'git_dirty': bool(_git('status', '--porcelain', '--untracked-files=no')),
             'python': platform.python_version(), 'platform': platform.platform(),
             'cpu_count': os.cpu_count(), 'packages': versions, 'data_files': data,
-            'data_kind': 'synthetic' if marker.exists() else 'real',
+            'data_kind': kind,
             'synthetic_marker': json.loads(marker.read_text()) if marker.exists() else None,
             'threads': {k: os.environ.get(k) for k in ['OMP_NUM_THREADS', 'OPENBLAS_NUM_THREADS']}}
 

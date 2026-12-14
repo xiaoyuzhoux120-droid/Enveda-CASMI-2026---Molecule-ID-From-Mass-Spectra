@@ -149,10 +149,26 @@ class RunnerTests(SyntheticFixture):
         self.assertEqual((d1 / 'predictions_keys.csv').read_text(), (d2 / 'predictions_keys.csv').read_text())
         env = json.loads((d1 / 'environment.json').read_text())
         self.assertEqual(env['data_kind'], 'synthetic')
-        log = pd.read_csv(self.root / 'runs' / 'experiment_log.csv')
+        self.assertEqual(d1.parent, self.root / 'runs' / 'synthetic')
+        log = pd.read_csv(self.root / 'runs' / 'synthetic' / 'experiment_log.csv')
         self.assertGreaterEqual(len(log), 2)
         for name in ['error_groups.csv', 'failure_modes.csv', 'per_molecule.csv', 'metrics.json']:
             self.assertTrue((d1 / name).exists(), name)
+
+    def test_real_and_synthetic_are_separated(self):
+        from casmi_exp.runlog import data_kind, kind_directory
+        self.assertEqual(data_kind(self.train), 'synthetic')
+        self.assertEqual(kind_directory('out', 'real'), Path('out/real'))
+        self.assertEqual(kind_directory('out/synthetic', 'synthetic'), Path('out/synthetic'))
+        with self.assertRaises(ValueError):
+            kind_directory('reports/exp_synthetic', 'real')
+        with self.assertRaises(ValueError):
+            kind_directory('reports/real', 'synthetic')
+        unmarked = self.root / 'unmarked'
+        unmarked.mkdir(exist_ok=True)
+        pd.read_parquet(self.train).to_parquet(unmarked / 'train.parquet', index=False)
+        with self.assertRaisesRegex(ValueError, 'looks synthetic'):
+            data_kind(unmarked / 'train.parquet')
 
     def test_override_parsing_and_hash(self):
         c = cfg.load(None, ['method.params.ppm=10', 'protocol.query_source=enveda-np-examples'])

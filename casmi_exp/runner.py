@@ -9,7 +9,7 @@ from pathlib import Path
 import pandas as pd
 
 from casmi_exp import analysis, config as cfg, data, methods, metrics
-from casmi_exp.runlog import Timer, append_log, environment, seed_everything, write_json
+from casmi_exp.runlog import Timer, append_log, data_kind, environment, kind_directory, seed_everything, write_json
 
 
 def execute(config, label=None, keep_work=False):
@@ -18,11 +18,17 @@ def execute(config, label=None, keep_work=False):
     stamp = datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ')
     chash = cfg.config_hash(config)
     run_id = f"{stamp}_{label or config['name']}_{chash}"
-    run_dir = Path(config['output_root']) / run_id
+    kind = data_kind(config['data']['train'])
+    for extra in ('test', 'external_structures'):
+        path = config['data'].get(extra)
+        if path and Path(path).exists() and (Path(path).parent / 'SYNTHETIC.json').exists() != (kind == 'synthetic'):
+            raise ValueError(f'data.{extra} ({path}) and data.train ({config["data"]["train"]}) mix real and synthetic data')
+    log_root = kind_directory(config['output_root'], kind)
+    run_dir = log_root / run_id
     suffix = 1
     while run_dir.exists():  # same label within one second
         suffix += 1
-        run_dir = Path(config['output_root']) / f'{run_id}-{suffix}'
+        run_dir = log_root / f'{run_id}-{suffix}'
     run_id = run_dir.name
     run_dir.mkdir(parents=True)
     write_json(run_dir / 'config.resolved.json', config)
@@ -73,7 +79,7 @@ def execute(config, label=None, keep_work=False):
     if not keep_work and (run_dir / 'work').exists():
         shutil.rmtree(run_dir / 'work')
     ci = summary['mrr_ci95']
-    append_log(config['output_root'], {
+    append_log(log_root, {
         'run_id': run_id, 'started_utc': stamp, 'name': label or config['name'], 'method': method['name'],
         'params': json.dumps(method.get('params', {}), sort_keys=True), 'protocol': protocol['kind'],
         'split': protocol.get('split'), 'data_kind': env['data_kind'], 'molecules': summary['molecules'],
@@ -122,7 +128,7 @@ def ablate(config, label=None, produced=None):
                          metric: score, 'top1': result['summary']['top1'], 'run_id': result['run_id']})
             if score > best[2] + 1e-12:
                 best = (name, {param: value}, score)
-    out = Path(config['output_root']) / f'ablation_{label}'
+    out = kind_directory(config['output_root'], data_kind(config['data']['train'])) / f'ablation_{label}'
     out.mkdir(parents=True, exist_ok=True)
     confirmation = None
     if spec.get('confirm_on'):
@@ -152,6 +158,11 @@ def compare(run_dirs, output):
     output = Path(output)
     output.mkdir(parents=True, exist_ok=True)
     summary, long = [], []
+    kinds = {json.loads((Path(d) / 'metrics.json').read_text())['data_kind'] for d in run_dirs}
+    if len(kinds) != 1:
+        raise ValueError(f'Refusing to compare runs of different data kinds: {sorted(kinds)}')
+    output = kind_directory(output, kinds.pop())
+    output.mkdir(parents=True, exist_ok=True)
     for run_dir in map(Path, run_dirs):
         result = json.loads((run_dir / 'metrics.json').read_text())
         s = result['summary']
@@ -192,5 +203,6 @@ def suite(path, output_root=None):
         ablate(cfg.load(item['config'], overrides + [f'output_root={json.dumps(root)}']), item['label'], produced)
     for name, labels in spec.get('comparisons', {}).items():
         compare([produced[l] for l in labels], Path(root) / f'compare_{name}')
-    write_json(Path(root) / 'suite_runs.json', produced)
+    kinds = {json.loads((Path(d) / 'metrics.json').read_text())['data_kind'] for d in produced.values()}
+    write_json(kind_directory(root, kinds.pop() if len(kinds) == 1 else 'mixed') / 'suite_runs.json', produced)
     return produced
