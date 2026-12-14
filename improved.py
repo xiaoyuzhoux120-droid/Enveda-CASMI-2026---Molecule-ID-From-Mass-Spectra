@@ -1,6 +1,7 @@
 """CASMI 2026 library retrieval with multi-spectrum and accurate-peak reranking."""
 
 import argparse
+import hashlib
 import math
 from collections import Counter, defaultdict
 from pathlib import Path
@@ -29,7 +30,14 @@ def clean_peaks(mzs, intensities, precursor, max_peaks=100):
     return mzs[order], weights[order]
 
 
-def scan_library(path, targets, excluded_source=None):
+def spectrum_signature(mzs, intensities):
+    return hashlib.sha256(np.asarray(mzs, dtype=np.float64).tobytes() +
+                          np.asarray(intensities, dtype=np.float64).tobytes()).digest()
+
+
+def scan_library(path, targets, excluded_source=None, excluded_signatures=None):
+    """``excluded_signatures``: byte-identical copies of validation queries that other
+    sources re-ingested; they would otherwise let a query match itself."""
     targets = np.sort(np.asarray(targets, dtype=np.float64))
     parquet = pq.ParquetFile(path)
     columns = ["molecular_formula", "normalized_smiles", "inchikey14",
@@ -55,6 +63,8 @@ def scan_library(path, targets, excluded_source=None):
                 if not key or not smiles or not mzs or not intensities or not precursor:
                     continue
                 if source == excluded_source or (ppm is not None and abs(ppm) > 30):
+                    continue
+                if excluded_signatures and spectrum_signature(mzs, intensities) in excluded_signatures:
                     continue
                 clean_mzs, clean_weights = clean_peaks(mzs, intensities, precursor)
                 if not len(clean_mzs):
@@ -114,7 +124,7 @@ def pair_score(query, candidate):
     return .7 * fragment + .3 * loss
 
 
-def rank_group(group, records, matrix, masses, order, mode="enhanced"):
+def rank_group(group, records, matrix, masses, order, mode="enhanced", deterministic=False):
     neutral = np.asarray([row.precursor_mz - ADDUCT_MASS.get(row.adduct, math.nan)
                           for row in group.itertuples()])
     neutral = neutral[np.isfinite(neutral)]
@@ -145,7 +155,10 @@ def rank_group(group, records, matrix, masses, order, mode="enhanced"):
         consensus = .65 * peak + .35 * float(np.mean(np.sort(per_query)[-3:]))
         coarse[key] = (peak if mode == "baseline" else consensus,
                        cols[int(np.argmax(sims[:, cols].max(axis=0)))])
-    shortlist = sorted(coarse, key=lambda k: coarse[k][0], reverse=True)[:100]
+    if deterministic:
+        shortlist = sorted(coarse, key=lambda k: (-coarse[k][0], k))[:100]
+    else:
+        shortlist = sorted(coarse, key=lambda k: coarse[k][0], reverse=True)[:100]
     scores = {}
     for key in shortlist:
         coarse_score, _ = coarse[key]
@@ -155,7 +168,14 @@ def rank_group(group, records, matrix, masses, order, mode="enhanced"):
         cols = by_key[key]
         # Score the three best library spectra per structure at high m/z
         # resolution. The full library is still available for the coarse step.
-        best_cols = sorted(cols, key=lambda c: float(sims[:, c].max()), reverse=True)[:3]
+        if deterministic:
+            # content-based tie-break: equal similarities must not depend on record order
+            best_cols = sorted(cols, key=lambda c: (-float(sims[:, c].max()),
+                                                     records[indexes[c]][6], records[indexes[c]][7],
+                                                     tuple(records[indexes[c]][4].tolist()),
+                                                     tuple(records[indexes[c]][5].tolist())))[:3]
+        else:
+            best_cols = sorted(cols, key=lambda c: float(sims[:, c].max()), reverse=True)[:3]
         detailed = []
         for (qm_qw, qp, qa) in queries:
             qm, qw = qm_qw
@@ -165,21 +185,24 @@ def rank_group(group, records, matrix, masses, order, mode="enhanced"):
                                 for col in best_cols))
         exact = .65 * max(detailed) + .35 * float(np.mean(sorted(detailed)[-3:]))
         scores[key] = .5 * coarse_score + .5 * exact
-    ordered = sorted(scores, key=scores.get, reverse=True)
+    if deterministic:
+        ordered = sorted(scores, key=lambda k: (-scores[k], k))
+    else:
+        ordered = sorted(scores, key=scores.get, reverse=True)
     representative = {records[indexes[coarse[key][1]]][1]:
                       records[indexes[coarse[key][1]]][2] for key in ordered}
     return [(key, representative[key]) for key in ordered[:25]]
 
 
-def predict(data, records, mode="enhanced"):
+def predict(data, records, mode="enhanced", deterministic=False):
     if not records:
         raise RuntimeError("No candidates")
     masses = np.asarray([r[0] for r in records])
-    order = np.argsort(masses)
+    order = np.argsort(masses, kind="stable" if deterministic else None)
     matrix = make_matrix([r[3] for r in records])
     output = {}
     for i, (molecule_id, group) in enumerate(data.groupby("molecule_id", sort=False)):
-        output[molecule_id] = rank_group(group, records, matrix, masses, order, mode)
+        output[molecule_id] = rank_group(group, records, matrix, masses, order, mode, deterministic)
         if i % 100 == 0:
             print(f"ranked {i + 1}/{data.molecule_id.nunique()}", flush=True)
     return output
@@ -193,7 +216,7 @@ def mrr(predictions):
     return float(np.mean(reciprocal)), float(np.mean(np.asarray(reciprocal) == 1))
 
 
-def main(data_dir, output, validation=False):
+def main(data_dir, output, validation=False, exclude_copies=False):
     data_dir = Path(data_dir)
     if not (data_dir / "train.parquet").exists():
         matches = list(Path("/kaggle/input").rglob("train.parquet"))
@@ -208,7 +231,11 @@ def main(data_dir, output, validation=False):
         excluded = None
     target = data.precursor_mz.to_numpy() - data.adduct.map(ADDUCT_MASS).to_numpy()
     target = target[np.isfinite(target)]
-    records = scan_library(data_dir / "train.parquet", target, excluded)
+    signatures = None
+    if validation and exclude_copies:
+        signatures = {spectrum_signature(m, i) for m, i in
+                      zip(data.ms2_mzs, data.ms2_normalized_intensities)}
+    records = scan_library(data_dir / "train.parquet", target, excluded, signatures)
     modes = ["baseline", "consensus", "enhanced"] if validation else ["enhanced"]
     for mode in modes:
         ranked = predict(data, records, mode)
@@ -232,5 +259,8 @@ if __name__ == "__main__":
     parser.add_argument("--data-dir", default="data")
     parser.add_argument("--output", default="submission_v2.csv")
     parser.add_argument("--validation", action="store_true")
+    parser.add_argument("--exclude-copies", action="store_true",
+                        help="validation only: drop byte-identical copies of query spectra "
+                             "from other sources (off by default to reproduce historical numbers)")
     args = parser.parse_args()
-    main(args.data_dir, args.output, args.validation)
+    main(args.data_dir, args.output, args.validation, args.exclude_copies)

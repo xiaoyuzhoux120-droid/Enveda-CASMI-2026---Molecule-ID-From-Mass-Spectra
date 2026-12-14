@@ -53,7 +53,7 @@ def library_rank(group, records, matrix, masses, order):
     return center, ranked
 
 
-def coconut_rank(center, library, coconut, sorted_mass, mass_order, fp_cache):
+def coconut_rank(center, library, coconut, sorted_mass, mass_order, fp_cache, deterministic=False):
     delta = max(center * 15e-6, .004)
     ids = mass_order[np.searchsorted(sorted_mass, center - delta):
                      np.searchsorted(sorted_mass, center + delta, side="right")]
@@ -80,8 +80,10 @@ def coconut_rank(center, library, coconut, sorted_mass, mass_order, fp_cache):
         key = row.inchikey[:14]
         if key not in ranked or score > ranked[key][1]:
             ranked[key] = (row.canonical_smiles, score)
-    return sorted([(key, smiles, score) for key, (smiles, score) in ranked.items()],
-                  key=lambda item: -item[2])
+    rows = [(key, smiles, score) for key, (smiles, score) in ranked.items()]
+    if deterministic:
+        return sorted(rows, key=lambda item: (-item[2], item[0]))
+    return sorted(rows, key=lambda item: -item[2])
 
 
 def blend(library, coconut):
@@ -115,19 +117,21 @@ def blend(library, coconut):
     return output[:25]
 
 
-def predict(test, records, coconut):
+def predict(test, records, coconut, deterministic=False):
+    """``deterministic``: stable mass orders and key tie-breaks (see baseline.predict)."""
+    kind = "stable" if deterministic else None
     masses = np.asarray([record[0] for record in records])
-    order = np.argsort(masses)
+    order = np.argsort(masses, kind=kind)
     matrix = make_matrix([record[3] for record in records])
     coconut_masses = coconut.exact_mass.to_numpy()
-    coconut_order = np.argsort(coconut_masses)
+    coconut_order = np.argsort(coconut_masses, kind=kind)
     sorted_coconut = coconut_masses[coconut_order]
     fp_cache = {}
     output = {}
     for count, (molecule_id, group) in enumerate(test.groupby("molecule_id", sort=False)):
         center, library = library_rank(group, records, matrix, masses, order)
         new_structures = coconut_rank(center, library, coconut, sorted_coconut,
-                                      coconut_order, fp_cache)
+                                      coconut_order, fp_cache, deterministic)
         output[molecule_id] = ";".join(smiles for _, smiles in blend(library, new_structures))
         if count % 100 == 0:
             print(f"predicted {count + 1}/{test.molecule_id.nunique()}; "

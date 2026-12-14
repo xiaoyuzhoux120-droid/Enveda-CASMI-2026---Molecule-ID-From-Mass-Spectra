@@ -1,0 +1,12 @@
+{
+  "name": "synthetic_np_known",
+  "_comment": "Mirrors improved.py --validation: NP-source queries, that source removed from the library.",
+  "seed": 42,
+  "data": {"train": "data_synthetic/train.parquet",
+           "external_structures": "data_synthetic/coconut_structures.parquet"},
+  "protocol": {"kind": "known", "split": "all", "query_source": "enveda-np-examples",
+               "exclude_source_from_library": "enveda-np-examples",
+               "max_query_molecules": null, "exclude_identical_copies": true},
+  "method": {"name": "legacy_improved", "params": {"mode": "enhanced"}},
+  "output_root": "artifacts/exp_runs"
+}

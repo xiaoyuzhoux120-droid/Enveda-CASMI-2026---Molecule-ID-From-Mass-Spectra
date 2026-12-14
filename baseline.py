@@ -123,14 +123,17 @@ def load_candidates(train_path, target_masses, tolerance_ppm=35):
     return records, popularity
 
 
-def predict(test, records, popularity):
+def predict(test, records, popularity, deterministic=False):
+    """``deterministic``: stable mass order and (score, inchikey14) tie-break, so
+    equal scores do not depend on the NumPy sort implementation. Off by default to
+    reproduce historical outputs."""
     if not records:
         raise RuntimeError("No library candidates matched the test masses")
     masses = np.asarray([row[0] for row in records])
     keys = [row[1] for row in records]
     smiles = [row[2] for row in records]
     matrix = make_matrix([row[3] for row in records])
-    order = np.argsort(masses)
+    order = np.argsort(masses, kind="stable" if deterministic else None)
     sorted_masses = masses[order]
     fallback = [pair for pair, _ in popularity.most_common(25)]
     predictions = {}
@@ -161,7 +164,10 @@ def predict(test, records, popularity):
                 key = keys[index]
                 if key not in rank or score > rank[key][0]:
                     rank[key] = (float(score), smiles[index])
-        ordered = sorted(rank.items(), key=lambda item: item[1][0], reverse=True)
+        if deterministic:
+            ordered = sorted(rank.items(), key=lambda item: (-item[1][0], item[0]))
+        else:
+            ordered = sorted(rank.items(), key=lambda item: item[1][0], reverse=True)
         result = [value[1] for _, value in ordered[:25]]
         if not result:
             result = [pair[1] for pair in fallback]

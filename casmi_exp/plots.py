@@ -16,7 +16,7 @@ plt.rcParams.update({'font.size': 8, 'axes.edgecolor': GRID, 'axes.labelcolor': 
 
 def _save(fig, path):
     Path(path).parent.mkdir(parents=True, exist_ok=True)
-    fig.savefig(path, dpi=150, bbox_inches='tight')
+    fig.savefig(path, dpi=110, bbox_inches='tight')
     plt.close(fig)
 
 

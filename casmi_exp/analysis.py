@@ -82,8 +82,9 @@ def features(queries, truth, library_path, ppm=35.0, min_delta=.006):
 def add_score_bins(frame):
     frame['confidence_bin'] = _bin(frame.top_score.fillna(-1), [-np.inf, 0, .3, .5, .65, .8, .9, np.inf],
                                    ['no_score', '<0.3', '0.3-0.5', '0.5-0.65', '0.65-0.8', '0.8-0.9', '0.9+'])
-    frame['margin_bin'] = _bin(frame.margin.fillna(-1), [-np.inf, 0, 1e-12, .02, .1, np.inf],
-                               ['no_score', 'tie', '<0.02', '0.02-0.1', '0.1+'])
+    margin = frame.margin.where(frame.margin.notna() | frame.top_score.isna(), np.inf)  # one candidate
+    frame['margin_bin'] = _bin(margin.fillna(-1), [-np.inf, 0, 1e-12, .02, .1, 1e9, np.inf],
+                               ['no_score', 'tie', '<0.02', '0.02-0.1', '0.1+', 'single_candidate'])
     return frame
 
 
@@ -94,7 +95,7 @@ BIN_ORDER = {
     'window_candidates_bin': ['0', '1', '2-5', '6-20', '21-100', '100+'],
     'center_error_bin': ['<5ppm', '5-15ppm', '15-35ppm', '>35ppm', 'no_center'],
     'confidence_bin': ['no_score', '<0.3', '0.3-0.5', '0.5-0.65', '0.65-0.8', '0.8-0.9', '0.9+'],
-    'margin_bin': ['no_score', 'tie', '<0.02', '0.02-0.1', '0.1+'],
+    'margin_bin': ['no_score', 'tie', '<0.02', '0.02-0.1', '0.1+', 'single_candidate'],
     'adduct_support': ['all', 'partial', 'none'], 'truth_in_window': ['1', '0'],
 }
 

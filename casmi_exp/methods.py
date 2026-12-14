@@ -87,9 +87,9 @@ def center_mass(group, table=None):
 
 
 # ---------------------------------------------------------------- legacy baselines
-def legacy_baseline(queries, library_path, external_path=None, **_):
+def legacy_baseline(queries, library_path, external_path=None, deterministic=False, **_):
     records, popularity = baseline.load_candidates(library_path, _targets(queries))
-    return _from_strings(baseline.predict(queries, records, popularity))
+    return _from_strings(baseline.predict(queries, records, popularity, deterministic))
 
 
 def legacy_consensus(queries, library_path, external_path=None, **_):
@@ -97,24 +97,28 @@ def legacy_consensus(queries, library_path, external_path=None, **_):
     return _from_strings(consensus.predict_consensus(queries, records, popularity))
 
 
-def legacy_improved(queries, library_path, external_path=None, mode='enhanced', **_):
+def legacy_improved(queries, library_path, external_path=None, mode='enhanced', deterministic=False, **_):
     records = improved.scan_library(library_path, _targets(queries))
-    ranked = improved.predict(queries, records, mode)
+    ranked = improved.predict(queries, records, mode, deterministic)
     # improved.py returns (library inchikey14, smiles); score by the SMILES like the other paths
     return {mid: [(smiles_key(s), s, None) for _, s in rows] for mid, rows in ranked.items()}
 
 
-def legacy_hybrid(queries, library_path, external_path=None, **_):
+def legacy_hybrid(queries, library_path, external_path=None, deterministic=False, **_):
     records, _ = baseline.load_candidates(library_path, _targets(queries))
     coconut = pd.read_parquet(external_path, columns=['canonical_smiles', 'exact_mass', 'inchikey'])
-    return _from_strings(hybrid.predict(queries, records, coconut))
+    return _from_strings(hybrid.predict(queries, records, coconut, deterministic))
 
 
 # ---------------------------------------------------------------- parameterised retrieval
 RETRIEVAL_DEFAULTS = {
     'ppm': 35.0, 'min_delta': 0.006, 'max_peaks': 100, 'bin_width': 0.1, 'min_intensity': 0.01,
     'intensity_power': 0.5, 'mz_power': 0.5, 'consensus_alpha': 0.65, 'topk': 3,
-    'tie_break': 'none', 'max_precursor_error_ppm': 30.0, 'adducts': 'baseline',
+    'max_precursor_error_ppm': 30.0, 'adducts': 'baseline',
+    'tie_break': 'key',  # as consensus.py; 'none' keeps library order among exact ties
+    # False reproduces baseline.load_candidates, whose 35 ppm pre-filter has no 0.006 Da
+    # floor, so the floor applied later in predict() is ineffective below ~171 Da.
+    'prefilter_floor': True,
     'max_mz': 1250.0, 'min_mz': 40.0,
 }
 
@@ -131,7 +135,9 @@ def vectorize(mzs, intensities, p):
         top = np.argpartition(ints, -p['max_peaks'])[-p['max_peaks']:]
         mzs, ints = mzs[top], ints[top]
     bins = np.rint(mzs / p['bin_width']).astype(np.int64)
-    weights = ints ** p['intensity_power'] * (mzs / 100) ** p['mz_power']
+    ip, mp = p['intensity_power'], p['mz_power']
+    # np.sqrt for the default keeps bit-level parity with baseline.vectorize
+    weights = (np.sqrt(ints) if ip == .5 else ints ** ip) * (np.sqrt(mzs / 100) if mp == .5 else (mzs / 100) ** mp)
     by_bin = defaultdict(float)
     for b, w in zip(bins, weights):
         by_bin[int(b)] = max(by_bin[int(b)], float(w))
@@ -168,7 +174,8 @@ class Retrieval:
                 break
             pos = np.searchsorted(targets, m)
             dist = np.minimum(abs(m - targets[np.maximum(pos - 1, 0)]), abs(m - targets[np.minimum(pos, len(targets) - 1)]))
-            keep = np.flatnonzero(np.isfinite(m) & (dist <= np.maximum(m * self.p['ppm'] * 1e-6, self.p['min_delta'])))
+            floor = self.p['min_delta'] if self.p['prefilter_floor'] else 0.0
+            keep = np.flatnonzero(np.isfinite(m) & (dist <= np.maximum(m * self.p['ppm'] * 1e-6, floor)))
             if not len(keep):
                 continue
             sel = batch.take(keep)

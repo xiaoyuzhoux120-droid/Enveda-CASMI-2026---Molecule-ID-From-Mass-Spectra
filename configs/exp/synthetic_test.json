@@ -1,0 +1,11 @@
+{
+  "name": "synthetic_test",
+  "_comment": "Scores the labelled SYNTHETIC test split (known + novel classes). Never point this at the real test set.",
+  "seed": 42,
+  "data": {"train": "data_synthetic/train.parquet", "test": "data_synthetic/test.parquet",
+           "test_labels": "data_synthetic/test_labels.parquet",
+           "external_structures": "data_synthetic/coconut_structures.parquet"},
+  "protocol": {"kind": "labelled_test"},
+  "method": {"name": "legacy_hybrid", "params": {}},
+  "output_root": "artifacts/exp_runs"
+}

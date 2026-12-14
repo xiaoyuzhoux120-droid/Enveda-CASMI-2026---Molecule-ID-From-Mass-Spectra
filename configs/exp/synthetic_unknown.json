@@ -1,0 +1,10 @@
+{
+  "name": "synthetic_unknown",
+  "_comment": "Class-2 proxy as coconut_experiment.py: every spectrum of the query molecule is masked from the library.",
+  "seed": 42,
+  "data": {"train": "data_synthetic/train.parquet",
+           "external_structures": "data_synthetic/coconut_structures.parquet"},
+  "protocol": {"kind": "unknown", "split": "dev", "max_query_molecules": 1000},
+  "method": {"name": "legacy_hybrid", "params": {}},
+  "output_root": "artifacts/exp_runs"
+}

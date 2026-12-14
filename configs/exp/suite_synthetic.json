@@ -1,0 +1,158 @@
+{
+  "_comment": "All runs are on SYNTHETIC data (casmi_exp/synthetic.py). Generate first: python -m casmi_exp synth --out data_synthetic --molecules 6000 --test-molecules 400 --decoys 3000; and for the second data seed: --seed 11 --out data_synthetic_s11.",
+  "output_root": "reports/exp_20261214_synthetic/runs",
+  "runs": [
+    {
+      "label": "known-retrieval",
+      "config": "configs/exp/synthetic_known.json"
+    },
+    {
+      "label": "known-legacy_baseline",
+      "config": "configs/exp/synthetic_known.json",
+      "set": {
+        "method.name": "legacy_baseline"
+      }
+    },
+    {
+      "label": "known-legacy_consensus",
+      "config": "configs/exp/synthetic_known.json",
+      "set": {
+        "method.name": "legacy_consensus"
+      }
+    },
+    {
+      "label": "known-legacy_improved",
+      "config": "configs/exp/synthetic_known.json",
+      "set": {
+        "method.name": "legacy_improved",
+        "method.params": {
+          "mode": "enhanced"
+        }
+      }
+    },
+    {
+      "label": "known-legacy_hybrid",
+      "config": "configs/exp/synthetic_known.json",
+      "set": {
+        "method.name": "legacy_hybrid"
+      }
+    },
+    {
+      "label": "known-legacy_hybrid-deterministic",
+      "config": "configs/exp/synthetic_known.json",
+      "set": {
+        "method.name": "legacy_hybrid",
+        "method.params": {
+          "deterministic": true
+        }
+      }
+    },
+    {
+      "label": "np-copies_kept",
+      "config": "configs/exp/synthetic_np_known.json",
+      "set": {
+        "protocol.exclude_identical_copies": false
+      }
+    },
+    {
+      "label": "np-copies_removed",
+      "config": "configs/exp/synthetic_np_known.json"
+    },
+    {
+      "label": "unknown-legacy_hybrid",
+      "config": "configs/exp/synthetic_unknown.json"
+    },
+    {
+      "label": "unknown-retrieval",
+      "config": "configs/exp/synthetic_unknown.json",
+      "set": {
+        "method.name": "retrieval"
+      }
+    },
+    {
+      "label": "test-legacy_baseline",
+      "config": "configs/exp/synthetic_test.json",
+      "set": {
+        "method.name": "legacy_baseline"
+      }
+    },
+    {
+      "label": "test-legacy_consensus",
+      "config": "configs/exp/synthetic_test.json",
+      "set": {
+        "method.name": "legacy_consensus"
+      }
+    },
+    {
+      "label": "test-legacy_hybrid",
+      "config": "configs/exp/synthetic_test.json"
+    },
+    {
+      "label": "test-legacy_hybrid-deterministic",
+      "config": "configs/exp/synthetic_test.json",
+      "set": {
+        "method.params": {
+          "deterministic": true
+        }
+      }
+    },
+    {
+      "label": "s11-known-legacy_consensus",
+      "config": "configs/exp/synthetic_known.json",
+      "set": {
+        "method.name": "legacy_consensus",
+        "data.train": "data_synthetic_s11/train.parquet",
+        "data.external_structures": "data_synthetic_s11/coconut_structures.parquet"
+      }
+    },
+    {
+      "label": "s11-known-legacy_hybrid",
+      "config": "configs/exp/synthetic_known.json",
+      "set": {
+        "method.name": "legacy_hybrid",
+        "data.train": "data_synthetic_s11/train.parquet",
+        "data.external_structures": "data_synthetic_s11/coconut_structures.parquet"
+      }
+    }
+  ],
+  "ablations": [
+    {
+      "label": "retrieval",
+      "config": "configs/exp/ablation_retrieval.json"
+    }
+  ],
+  "comparisons": {
+    "known_methods": [
+      "known-retrieval",
+      "known-legacy_baseline",
+      "known-legacy_consensus",
+      "known-legacy_improved",
+      "known-legacy_hybrid"
+    ],
+    "np_copy_leak": [
+      "np-copies_kept",
+      "np-copies_removed"
+    ],
+    "unknown": [
+      "unknown-retrieval",
+      "unknown-legacy_hybrid"
+    ],
+    "labelled_test": [
+      "test-legacy_baseline",
+      "test-legacy_consensus",
+      "test-legacy_hybrid"
+    ],
+    "data_seed": [
+      "known-legacy_consensus",
+      "s11-known-legacy_consensus",
+      "known-legacy_hybrid",
+      "s11-known-legacy_hybrid"
+    ],
+    "determinism": [
+      "known-legacy_hybrid",
+      "known-legacy_hybrid-deterministic",
+      "test-legacy_hybrid",
+      "test-legacy_hybrid-deterministic"
+    ]
+  }
+}

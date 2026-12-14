@@ -1,0 +1,9 @@
+{
+  "name": "real_unknown",
+  "_comment": "Template: class-2 proxy with COCONUT candidates (NOT run: data unavailable).",
+  "seed": 42,
+  "data": {"train": "data/train.parquet", "external_structures": "external/coconut_structures.parquet"},
+  "protocol": {"kind": "unknown", "split": "dev", "max_query_molecules": 2000},
+  "method": {"name": "legacy_hybrid", "params": {}},
+  "output_root": "artifacts/exp_runs"
+}

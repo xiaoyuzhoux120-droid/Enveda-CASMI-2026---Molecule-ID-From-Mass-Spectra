@@ -1,0 +1,10 @@
+{
+  "name": "real_known",
+  "_comment": "Template for the real competition train.parquet (NOT run in this session: data unavailable).",
+  "seed": 42,
+  "data": {"train": "data/train.parquet", "external_structures": "external/coconut_structures.parquet"},
+  "protocol": {"kind": "known", "split": "dev", "max_query_molecules": 2000,
+               "known_query_fraction": 0.5, "exclude_identical_copies": true},
+  "method": {"name": "retrieval", "params": {}},
+  "output_root": "artifacts/exp_runs"
+}

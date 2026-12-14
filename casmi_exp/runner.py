@@ -19,7 +19,12 @@ def execute(config, label=None, keep_work=False):
     chash = cfg.config_hash(config)
     run_id = f"{stamp}_{label or config['name']}_{chash}"
     run_dir = Path(config['output_root']) / run_id
-    run_dir.mkdir(parents=True, exist_ok=False)
+    suffix = 1
+    while run_dir.exists():  # same label within one second
+        suffix += 1
+        run_dir = Path(config['output_root']) / f'{run_id}-{suffix}'
+    run_id = run_dir.name
+    run_dir.mkdir(parents=True)
     write_json(run_dir / 'config.resolved.json', config)
     env = environment(config)
     write_json(run_dir / 'environment.json', env)

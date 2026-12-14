@@ -31,6 +31,9 @@ def main(argv=None):
     p = sub.add_parser('audit-keys', help='check supplied inchikey14 against RDKit keys of normalized_smiles')
     p.add_argument('--train', default='data/train.parquet')
     p.add_argument('--sample', type=int, default=20000)
+    p = sub.add_parser('audit-copies', help='count byte-identical spectra across sources')
+    p.add_argument('--train', default='data/train.parquet')
+    p.add_argument('--query-source', default='enveda-np-examples')
     args = parser.parse_args(argv)
 
     if args.command == 'synth':
@@ -52,6 +55,9 @@ def main(argv=None):
     elif args.command == 'audit-keys':
         from casmi_exp.audit import audit_keys
         print(json.dumps(audit_keys(args.train, args.sample), indent=2))
+    elif args.command == 'audit-copies':
+        from casmi_exp.audit import audit_copies
+        print(json.dumps(audit_copies(args.train, args.query_source), indent=2))
 
 
 if __name__ == '__main__':
