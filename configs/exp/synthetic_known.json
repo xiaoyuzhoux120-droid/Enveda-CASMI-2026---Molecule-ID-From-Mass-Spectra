@@ -1,0 +1,10 @@
+{
+  "name": "synthetic_known",
+  "seed": 42,
+  "data": {"train": "data_synthetic/train.parquet",
+           "external_structures": "data_synthetic/coconut_structures.parquet"},
+  "protocol": {"kind": "known", "split": "dev", "max_query_molecules": 300,
+               "exclude_identical_copies": true},
+  "method": {"name": "retrieval", "params": {}},
+  "output_root": "artifacts/exp_runs"
+}

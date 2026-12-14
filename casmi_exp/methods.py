@@ -1,0 +1,235 @@
+"""Ranking methods: wrappers around the repository's existing baselines, plus a
+parameterised retrieval ranker used for ablations.
+
+Every method receives only test-shaped query rows and a library parquet path and
+returns ``{molecule_id: [(inchikey14_or_None, smiles, score_or_None), ...]}``.
+"""
+import math
+import re
+from collections import defaultdict
+
+import numpy as np
+import pandas as pd
+import pyarrow.parquet as pq
+from rdkit import Chem, RDLogger
+from scipy import sparse
+
+import baseline
+import consensus
+import hybrid
+import improved
+from baseline import ADDUCT_MASS, formula_mass
+
+RDLogger.DisableLog('rdApp.*')
+ELECTRON = 0.000548579909
+PROTON = 1.007276466621
+_KEY_CACHE = {}
+
+
+def smiles_key(smiles):
+    """2D identity used for scoring: first InChIKey block from the predicted SMILES."""
+    if smiles not in _KEY_CACHE:
+        mol = Chem.MolFromSmiles(smiles) if isinstance(smiles, str) and smiles else None
+        _KEY_CACHE[smiles] = Chem.MolToInchiKey(mol)[:14] if mol is not None and mol.GetNumAtoms() else None
+    return _KEY_CACHE[smiles]
+
+
+def _targets(queries, table=None):
+    masses = []
+    for _, group in queries.groupby('molecule_id', sort=False):
+        center = center_mass(group, table)
+        if center:
+            masses.append(center)
+    return np.asarray(masses)
+
+
+def _from_strings(predictions):
+    return {mid: [(smiles_key(s), s, None) for s in text.split(';') if s] for mid, text in predictions.items()}
+
+
+# ---------------------------------------------------------------- adducts
+ADDUCT_RE = re.compile(r'^\[(\d*)M((?:[+-][A-Za-z0-9]+)*)\](\d*)([+-])$')
+SPECIAL = {'H': 1.00782503223, 'NH4': 18.03437413, 'HCOO': 44.99765396, 'CH3COO': 59.01330402,
+           'ACN': 41.02654910, 'FA': 46.00547930, 'Hac': 60.02113406, 'HAc': 60.02113406}
+
+
+def parse_adduct(text):
+    """Neutral-mass function for generic adduct strings such as [M+H-H2O]+ or [M+2H]2+."""
+    match = ADDUCT_RE.match(text.strip()) if isinstance(text, str) else None
+    if not match:
+        return None
+    multiplier = int(match.group(1) or 1)
+    charge = int(match.group(3) or 1)
+    sign = 1 if match.group(4) == '+' else -1
+    total = 0.0
+    for op, count, name in re.findall(r'([+-])(\d*)([A-Za-z][A-Za-z0-9]*)', match.group(2)):
+        mass = SPECIAL.get(name)
+        if mass is None:
+            mass = formula_mass(name)
+        if mass is None or not np.isfinite(mass):
+            return None
+        total += (1 if op == '+' else -1) * int(count or 1) * mass
+    return lambda mz: (mz * charge - total + sign * charge * ELECTRON) / multiplier
+
+
+def neutral_mass(precursor, adduct, table=None):
+    if table == 'extended':
+        fn = parse_adduct(adduct)
+        return fn(precursor) if fn else math.nan
+    return precursor - ADDUCT_MASS.get(adduct, math.nan)
+
+
+def center_mass(group, table=None):
+    values = np.asarray([neutral_mass(float(r.precursor_mz), r.adduct, table) for r in group.itertuples()
+                         if r.precursor_mz is not None], dtype=float)
+    values = values[np.isfinite(values) & (values > 0)]
+    return float(np.median(values)) if len(values) else None
+
+
+# ---------------------------------------------------------------- legacy baselines
+def legacy_baseline(queries, library_path, external_path=None, **_):
+    records, popularity = baseline.load_candidates(library_path, _targets(queries))
+    return _from_strings(baseline.predict(queries, records, popularity))
+
+
+def legacy_consensus(queries, library_path, external_path=None, **_):
+    records, popularity = baseline.load_candidates(library_path, _targets(queries))
+    return _from_strings(consensus.predict_consensus(queries, records, popularity))
+
+
+def legacy_improved(queries, library_path, external_path=None, mode='enhanced', **_):
+    records = improved.scan_library(library_path, _targets(queries))
+    ranked = improved.predict(queries, records, mode)
+    # improved.py returns (library inchikey14, smiles); score by the SMILES like the other paths
+    return {mid: [(smiles_key(s), s, None) for _, s in rows] for mid, rows in ranked.items()}
+
+
+def legacy_hybrid(queries, library_path, external_path=None, **_):
+    records, _ = baseline.load_candidates(library_path, _targets(queries))
+    coconut = pd.read_parquet(external_path, columns=['canonical_smiles', 'exact_mass', 'inchikey'])
+    return _from_strings(hybrid.predict(queries, records, coconut))
+
+
+# ---------------------------------------------------------------- parameterised retrieval
+RETRIEVAL_DEFAULTS = {
+    'ppm': 35.0, 'min_delta': 0.006, 'max_peaks': 100, 'bin_width': 0.1, 'min_intensity': 0.01,
+    'intensity_power': 0.5, 'mz_power': 0.5, 'consensus_alpha': 0.65, 'topk': 3,
+    'tie_break': 'none', 'max_precursor_error_ppm': 30.0, 'adducts': 'baseline',
+    'max_mz': 1250.0, 'min_mz': 40.0,
+}
+
+
+def vectorize(mzs, intensities, p):
+    mzs = np.asarray(mzs, dtype=np.float64)
+    ints = np.asarray(intensities, dtype=np.float64)
+    if mzs.shape != ints.shape:
+        return {}
+    valid = np.isfinite(mzs) & np.isfinite(ints) & (ints >= p['min_intensity'])
+    valid &= (mzs >= p['min_mz']) & (mzs < p['max_mz'])
+    mzs, ints = mzs[valid], ints[valid]
+    if len(mzs) > p['max_peaks']:
+        top = np.argpartition(ints, -p['max_peaks'])[-p['max_peaks']:]
+        mzs, ints = mzs[top], ints[top]
+    bins = np.rint(mzs / p['bin_width']).astype(np.int64)
+    weights = ints ** p['intensity_power'] * (mzs / 100) ** p['mz_power']
+    by_bin = defaultdict(float)
+    for b, w in zip(bins, weights):
+        by_bin[int(b)] = max(by_bin[int(b)], float(w))
+    norm = math.sqrt(sum(w * w for w in by_bin.values()))
+    return {b: w / norm for b, w in by_bin.items()} if norm else {}
+
+
+def _matrix(vectors, dims):
+    rows, cols, vals = [], [], []
+    for r, vector in enumerate(vectors):
+        for c, v in vector.items():
+            rows.append(r)
+            cols.append(c)
+            vals.append(v)
+    return sparse.csr_matrix((np.float32(vals), (rows, cols)), shape=(len(vectors), dims), dtype=np.float32)
+
+
+class Retrieval:
+    def __init__(self, library_path, queries, params=None):
+        self.p = {**RETRIEVAL_DEFAULTS, **(params or {})}
+        self.dims = int(math.ceil(self.p['max_mz'] / self.p['bin_width'])) + 2
+        targets = np.sort(_targets(queries, self.p['adducts']))
+        keys, smiles, masses, vectors = [], [], [], []
+        cache = {}
+        columns = ['molecular_formula', 'normalized_smiles', 'inchikey14', 'ms2_mzs',
+                   'ms2_normalized_intensities', 'precursor_error_ppm']
+        for batch in pq.ParquetFile(library_path).iter_batches(batch_size=8192, columns=columns):
+            formulas = batch.column(0).to_pylist()
+            for f in set(formulas):
+                if f not in cache:
+                    cache[f] = formula_mass(f)
+            m = np.asarray([cache[f] for f in formulas], dtype=float)
+            if not len(targets):
+                break
+            pos = np.searchsorted(targets, m)
+            dist = np.minimum(abs(m - targets[np.maximum(pos - 1, 0)]), abs(m - targets[np.minimum(pos, len(targets) - 1)]))
+            keep = np.flatnonzero(np.isfinite(m) & (dist <= np.maximum(m * self.p['ppm'] * 1e-6, self.p['min_delta'])))
+            if not len(keep):
+                continue
+            sel = batch.take(keep)
+            for f, smi, key, mz, it, err in zip(*[sel.column(i).to_pylist() for i in range(6)]):
+                if not smi or not key or not mz or not it:
+                    continue
+                if err is not None and abs(err) > self.p['max_precursor_error_ppm']:
+                    continue
+                vec = vectorize(mz, it, self.p)
+                if vec:
+                    keys.append(str(key))
+                    smiles.append(str(smi))
+                    masses.append(cache[f])
+                    vectors.append(vec)
+        self.keys, self.smiles = keys, smiles
+        self.masses = np.asarray(masses)
+        self.order = np.argsort(self.masses, kind='stable')
+        self.sorted = self.masses[self.order]
+        self.matrix = _matrix(vectors, self.dims)
+
+    def candidates(self, center):
+        if center is None or not len(self.sorted):
+            return np.array([], dtype=int)
+        delta = max(center * self.p['ppm'] * 1e-6, self.p['min_delta'])
+        return self.order[np.searchsorted(self.sorted, center - delta):
+                          np.searchsorted(self.sorted, center + delta, side='right')]
+
+    def rank(self, group):
+        center = center_mass(group, self.p['adducts'])
+        idx = self.candidates(center)
+        if not len(idx):
+            return []
+        vecs = [vectorize(r.ms2_mzs, r.ms2_normalized_intensities, self.p) for r in group.itertuples()]
+        sims = (_matrix(vecs, self.dims) @ self.matrix[idx].T).toarray()
+        cols = defaultdict(list)
+        for c, i in enumerate(idx):
+            cols[self.keys[i]].append(c)
+        a, k = self.p['consensus_alpha'], self.p['topk']
+        out = []
+        for key, cs in cols.items():
+            per_query = sims[:, cs].max(axis=1)
+            score = a * float(per_query.max()) + (1 - a) * float(np.mean(np.sort(per_query)[-k:]))
+            best = cs[int(np.argmax(sims[:, cs].max(axis=0)))]
+            out.append((key, self.smiles[idx[best]], score))
+        if self.p['tie_break'] == 'key':
+            out.sort(key=lambda x: (-x[2], x[0]))
+        else:  # legacy: stable sort keeps library order among exact ties
+            out.sort(key=lambda x: -x[2])
+        return out[:25]
+
+
+def retrieval(queries, library_path, external_path=None, **params):
+    model = Retrieval(library_path, queries, params)
+    return {mid: model.rank(group) for mid, group in queries.groupby('molecule_id', sort=False)}
+
+
+METHODS = {'legacy_baseline': legacy_baseline, 'legacy_consensus': legacy_consensus,
+           'legacy_improved': legacy_improved, 'legacy_hybrid': legacy_hybrid, 'retrieval': retrieval}
+
+
+def run(name, queries, library_path, external_path=None, params=None):
+    if name not in METHODS:
+        raise ValueError(f'Unknown method {name}; choose from {sorted(METHODS)}')
+    return METHODS[name](queries, library_path, external_path, **(params or {}))
