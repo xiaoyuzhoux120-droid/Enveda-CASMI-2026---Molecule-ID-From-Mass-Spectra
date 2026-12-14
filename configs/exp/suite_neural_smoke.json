@@ -1,0 +1,16 @@
+{
+  "_comment": "SYNTHETIC smoke of the frozen-recipe path. Prerequisites: python -m casmi_exp synth --out data_synthetic --molecules 6000 --test-molecules 400 --decoys 3000; python -m casmi_exp neural-smoke. Scores are not competition evidence.",
+  "output_root": "reports/neural_smoke_20261214_synthetic",
+  "runs": [
+    {"label": "known-retrieval", "config": "configs/exp/synthetic_neural.json", "set": {"method.name": "retrieval", "method.params": {}}},
+    {"label": "known-legacy_hybrid", "config": "configs/exp/synthetic_neural.json", "set": {"method.name": "legacy_hybrid", "method.params": {}}},
+    {"label": "known-neural_selection", "config": "configs/exp/synthetic_neural.json"},
+    {"label": "known-neural_deployment", "config": "configs/exp/synthetic_neural.json", "set": {"method.params": {"recipe": "artifacts/neural_smoke/synthetic/deployment_recipe.json"}}},
+    {"label": "unknown-legacy_hybrid", "config": "configs/exp/synthetic_neural.json", "set": {"protocol.kind": "unknown", "method.name": "legacy_hybrid", "method.params": {}}},
+    {"label": "unknown-neural_selection", "config": "configs/exp/synthetic_neural.json", "set": {"protocol.kind": "unknown"}}
+  ],
+  "comparisons": {
+    "known": ["known-retrieval", "known-legacy_hybrid", "known-neural_selection", "known-neural_deployment"],
+    "unknown": ["unknown-legacy_hybrid", "unknown-neural_selection"]
+  }
+}

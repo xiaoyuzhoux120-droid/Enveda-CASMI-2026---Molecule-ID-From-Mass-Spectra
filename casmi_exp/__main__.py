@@ -35,6 +35,12 @@ def main(argv=None):
     p.add_argument('--suite-runs', required=True, help='suite_runs.json mapping label -> run dir')
     p.add_argument('--pair', action='append', required=True, metavar='LABEL_A:LABEL_B')
     p.add_argument('--output', required=True)
+    p = sub.add_parser('neural-smoke', help='train a few-epoch SYNTHETIC checkpoint and write recipes')
+    p.add_argument('--data', default='data_synthetic')
+    p.add_argument('--out', default='artifacts/neural_smoke/synthetic')
+    p.add_argument('--architecture', default='metadata')
+    p.add_argument('--epochs', type=int, default=3)
+    p.add_argument('--seconds', type=float, default=300)
     p = sub.add_parser('audit-copies', help='count byte-identical spectra across sources')
     p.add_argument('--train', default='data/train.parquet')
     p.add_argument('--query-source', default='enveda-np-examples')
@@ -72,6 +78,10 @@ def main(argv=None):
         table = pd.DataFrame(rows)
         table.to_csv(args.output, index=False)
         print(table.to_string(index=False))
+    elif args.command == 'neural-smoke':
+        from casmi_exp.neural_smoke import build
+        result = build(args.data, args.out, args.architecture, args.epochs, args.seconds)
+        print(json.dumps({k: v for k, v in result.items() if k != 'training'}, indent=2))
     elif args.command == 'audit-copies':
         from casmi_exp.audit import audit_copies
         print(json.dumps(audit_copies(args.train, args.query_source), indent=2))

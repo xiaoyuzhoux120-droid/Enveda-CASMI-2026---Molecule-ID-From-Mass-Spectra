@@ -58,7 +58,7 @@ def prepare(train_path, root, train_limit=20000, eval_limit=2000, per_molecule=4
     catalog['mass'] = catalog.molecular_formula.map(formula_mass)
     catalog = catalog[np.isfinite(catalog.mass) & (catalog.mass > 0)].copy()
     catalog['sample_order'] = catalog.inchikey14.map(digest)
-    catalog.sort_values('sample_order', inplace=True)
+    catalog = catalog.sort_values('sample_order')
     catalog.to_parquet(root / 'catalog.parquet', index=False)
     selected = {}
     for split in ['train', 'dev', 'holdout', 'diagnostic']:

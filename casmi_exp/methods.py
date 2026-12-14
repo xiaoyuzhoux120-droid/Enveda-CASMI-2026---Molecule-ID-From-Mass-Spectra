@@ -291,7 +291,12 @@ def retrieval(queries, library_path, external_path=None, **params):
     return {mid: model.rank(group) for mid, group in queries.groupby('molecule_id', sort=False)}
 
 
-METHODS = {'legacy_baseline': legacy_baseline, 'legacy_consensus': legacy_consensus,
+def neural_recipe(queries, library_path, external_path=None, **params):
+    from casmi_exp.neural import neural_recipe as run_recipe  # torch only when needed
+    return run_recipe(queries, library_path, external_path, **params)
+
+
+METHODS = {'neural_recipe': neural_recipe, 'legacy_baseline': legacy_baseline, 'legacy_consensus': legacy_consensus,
            'legacy_improved': legacy_improved, 'legacy_hybrid': legacy_hybrid, 'retrieval': retrieval}
 
 

@@ -126,8 +126,10 @@ def build(train_path, protocol, seed, workdir):
     queries = queries.reset_index(drop=True)
     truth = (queries[['inchikey14', 'normalized_smiles', 'ingest_lib']]
              .drop_duplicates('inchikey14').rename(columns={'ingest_lib': 'query_source'}))
-    truth['molecule_id'] = 'q_' + truth.inchikey14
-    queries['molecule_id'] = 'q_' + queries.inchikey14
+    # Opaque ids: a method must not be able to read the answer from the id.
+    ids = {k: 'q_' + hashlib.sha256(f'{seed}:{k}'.encode()).hexdigest()[:16] for k in truth.inchikey14}
+    truth['molecule_id'] = truth.inchikey14.map(ids)
+    queries['molecule_id'] = queries.inchikey14.map(ids)
     stats.update(query_molecules=len(truth), query_spectra=len(queries))
     return queries[QUERY_COLUMNS].copy(), truth.reset_index(drop=True), library_path, stats
 

@@ -12,6 +12,17 @@ from casmi_exp import analysis, config as cfg, data, methods, metrics
 from casmi_exp.runlog import Timer, append_log, data_kind, environment, kind_directory, seed_everything, write_json
 
 
+def query_set_hash(queries):
+    """Identity of the evaluated query set (ids, precursor, peaks) for cross-method checks."""
+    import hashlib
+    h = hashlib.sha256()
+    for r in queries.sort_values(['molecule_id', 'precursor_mz'], kind='stable').itertuples():
+        h.update(f'{r.molecule_id}|{r.precursor_mz}|{r.adduct}|'.encode())
+        h.update(data.signature(r.ms2_mzs if r.ms2_mzs is not None else [],
+                                r.ms2_normalized_intensities if r.ms2_normalized_intensities is not None else []))
+    return h.hexdigest()
+
+
 def execute(config, label=None, keep_work=False):
     seed_everything(config['seed'])
     started = time.perf_counter()
@@ -52,7 +63,14 @@ def execute(config, label=None, keep_work=False):
         queries = queries.drop(index=[p['row'] for p in problems]).reset_index(drop=True)
         pd.DataFrame(problems).to_csv(run_dir / 'dropped_query_rows.csv', index=False)
     stats['dropped_query_rows'] = len(problems)
+    stats['query_set_sha256'] = query_set_hash(queries)
     method = config['method']
+    isolation = None
+    if method['name'] == 'neural_recipe':
+        from casmi_exp.neural import check_isolation
+        with timer.stage('isolation_check'):
+            isolation = check_isolation(set(truth.inchikey14), method.get('params', {}).get('recipe'),
+                                        config['data']['train'], protocol.get('split'))
     with timer.stage('rank'):
         predictions, method_info = methods.run_with_info(method['name'], queries, library_path,
                                                          config['data'].get('external_structures'),
@@ -73,7 +91,7 @@ def execute(config, label=None, keep_work=False):
     runtime = time.perf_counter() - started
     result = {'run_id': run_id, 'label': label or config['name'], 'data_kind': env['data_kind'],
               'summary': summary, 'data_stats': stats, 'timings_s': timer.stages,
-              'method_provenance': method_info,
+              'method_provenance': method_info, 'isolation': isolation,
               'runtime_s': round(runtime, 3), 'config_hash': chash}
     write_json(run_dir / 'metrics.json', result)
     if not keep_work and (run_dir / 'work').exists():

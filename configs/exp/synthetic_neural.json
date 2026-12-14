@@ -1,0 +1,12 @@
+{
+  "name": "synthetic_neural",
+  "_comment": "SYNTHETIC smoke: frozen neural recipe through the unified protocol. Build the recipe first: python -m casmi_exp neural-smoke",
+  "seed": 42,
+  "data": {"train": "data_synthetic/train.parquet",
+           "external_structures": "data_synthetic/coconut_structures.parquet"},
+  "protocol": {"kind": "known", "split": "holdout", "max_query_molecules": 200,
+               "known_query_fraction": 0.5, "exclude_identical_copies": true},
+  "method": {"name": "neural_recipe",
+             "params": {"recipe": "artifacts/neural_smoke/synthetic/selection.json"}},
+  "output_root": "artifacts/exp_runs"
+}
