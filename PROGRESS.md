@@ -1,12 +1,26 @@
 # PROGRESS — 统一实验与误差分析流水线（分支 claude/admiring-davinci-yaiw3i）
 
-> 每阶段更新。恢复时先读本文件末尾“下次从哪里继续”。
+> 恢复工作时先读“下次从哪里继续”。实验命令与数值见 `EXPERIMENT_LOG.md`。
 
-## 阶段 0：环境（2026-12-14）
-- 命令：`uv venv --python 3.12 .venv && uv pip install --python .venv/bin/python -r requirements-ml.txt matplotlib pytest && uv pip install --python .venv/bin/python torch --index-url https://download.pytorch.org/whl/cpu`
-- 现有测试：`OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=4 .venv/bin/python -m unittest discover -s tests` → 30 项，OK（1 skipped）。
-- 数据：容器内无 `data/`、无 COCONUT/PubChemLite 数据、无 Kaggle 凭据 → **真实数据不可用**；全部运行使用 `casmi_exp/synthetic.py` 生成的合成数据（目录内有 `SYNTHETIC.json` 标记）。
+## 状态：本轮验收完成（2026-12-14）
 
-## 阶段 1–2：审计 + 统一入口（进行中）
-- 新包 `casmi_exp/`：config / runlog / data / methods / metrics / analysis / plots / runner / synthetic / audit。
-- 冒烟结果（合成，600 分子，known/all，300 查询分子）：retrieval 与 legacy_consensus MRR 均为 0.9011（逐分子一致待测试确认）。
+| 阶段 | 状态 | 产出 |
+|---|---|---|
+| 0 环境 | 完成 | `.venv`（Python 3.12）；原 30 项测试通过 |
+| 1 管线映射与审计 | 完成 | `docs/PIPELINE_MAP_20261214.md`（F1–F8） |
+| 2 统一配置与入口 | 完成 | `casmi_exp/`，`configs/exp/` |
+| 3 误差分组 | 完成 | 每次运行的 `error_groups.csv`、`failure_modes.csv`、PNG；`compare_*` 跨运行对比 |
+| 4 基线与消融 | 完成（仅合成数据） | `reports/exp_20261214_synthetic/`，33 次运行 |
+| 5 修复、测试、文档 | 完成 | 三个历史脚本新增默认关闭的 `deterministic` / `--exclude-copies`；42 项测试通过；`docs/EXPERIMENT_PIPELINE_20261214.md` |
+
+## 阻塞与未完成
+
+- **真实数据不可用**：容器内没有 `data/train.parquet`、COCONUT、PubChemLite，也没有 Kaggle 凭据。所有数值都来自合成数据。
+- 未在 Kaggle 核对确定性模式；未接入冻结神经配方；`real_*.json` 未运行。
+- 按要求未改 main、未合并、未创建或提交 Kaggle 预测、未使用付费算力。
+
+## 下次从哪里继续
+
+1. 放入真实数据：`data/train.parquet`、`data/test.parquet`、`external/coconut_structures.parquet`（命令见根 README）。
+2. 依次运行 `docs/EXPERIMENT_PIPELINE_20261214.md` 第 6 节的“有真实数据后”命令，先做 `audit-copies` / `audit-keys`。
+3. 按第 7 节清单推进；每次运行自动追加 `artifacts/exp_runs/experiment_log.csv`。

@@ -6,6 +6,20 @@ This is a mass-filtered spectral-library retrieval baseline for the [Enveda CASM
 
 Best public MRR@25: **0.176** (historical hybrid). The latest PubChemLite experiment scored **0.171**. See [the consolidated results and repository contents](docs/GITHUB_SNAPSHOT.md) for all submissions, validation caveats, and which assets must be regenerated.
 
+## Reproducible experiment pipeline (2026-12-14)
+
+`casmi_exp/` adds one configurable entry point for the existing baselines, seeded runs with
+provenance (git commit, package versions, data checksums, timings), grouped error analysis
+(CSV + PNG) and one-factor ablations (select on dev, confirm once on holdout). In this session no
+competition data was available, so every reported number comes from clearly marked **synthetic**
+data. Chinese write-ups: [pipeline map and audit](docs/PIPELINE_MAP_20261214.md),
+[pipeline guide and results](docs/EXPERIMENT_PIPELINE_20261214.md), `PROGRESS.md`, `EXPERIMENT_LOG.md`.
+
+```bash
+.venv/bin/python -m casmi_exp synth --out data_synthetic --molecules 6000 --test-molecules 400 --decoys 3000
+.venv/bin/python -m casmi_exp run --config configs/exp/synthetic_known.json --set method.name=legacy_hybrid
+```
+
 ## Local setup
 
 ```bash

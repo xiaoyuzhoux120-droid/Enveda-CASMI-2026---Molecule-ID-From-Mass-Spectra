@@ -1,0 +1,39 @@
+{
+  "name": "synthetic_test",
+  "seed": 42,
+  "data": {
+    "train": "data_synthetic/train.parquet",
+    "external_structures": "data_synthetic/coconut_structures.parquet",
+    "test": "data_synthetic/test.parquet",
+    "test_labels": "data_synthetic/test_labels.parquet"
+  },
+  "protocol": {
+    "kind": "labelled_test",
+    "split": "dev",
+    "query_source": null,
+    "exclude_source_from_library": null,
+    "exclude_identical_copies": true,
+    "max_query_molecules": 300,
+    "max_spectra_per_molecule": null,
+    "known_query_fraction": 0.5
+  },
+  "method": {
+    "name": "legacy_hybrid",
+    "params": {}
+  },
+  "metrics": {
+    "k": 25,
+    "bootstrap": 1000
+  },
+  "analysis": {
+    "plots": true
+  },
+  "output_root": "reports/exp_20261214_synthetic/runs",
+  "ablation": {
+    "grid": {},
+    "select_on": "dev",
+    "confirm_on": "holdout",
+    "metric": "mrr"
+  },
+  "_comment": "Scores the labelled SYNTHETIC test split (known + novel classes). Never point this at the real test set."
+}

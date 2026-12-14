@@ -1,0 +1,74 @@
+{
+  "name": "ablation_retrieval",
+  "seed": 42,
+  "data": {
+    "train": "data_synthetic/train.parquet",
+    "external_structures": "data_synthetic/coconut_structures.parquet",
+    "test": null,
+    "test_labels": null
+  },
+  "protocol": {
+    "kind": "known",
+    "split": "dev",
+    "query_source": null,
+    "exclude_source_from_library": null,
+    "exclude_identical_copies": true,
+    "max_query_molecules": 1000,
+    "max_spectra_per_molecule": null,
+    "known_query_fraction": 0.5
+  },
+  "method": {
+    "name": "retrieval",
+    "params": {
+      "bin_width": 0.01
+    }
+  },
+  "metrics": {
+    "k": 25,
+    "bootstrap": 1000
+  },
+  "analysis": {
+    "plots": false
+  },
+  "output_root": "reports/exp_20261214_synthetic/runs",
+  "ablation": {
+    "grid": {
+      "method.params.ppm": [
+        10,
+        100
+      ],
+      "method.params.bin_width": [
+        0.01,
+        1.0
+      ],
+      "method.params.max_peaks": [
+        20,
+        300
+      ],
+      "method.params.intensity_power": [
+        1.0,
+        0.25
+      ],
+      "method.params.mz_power": [
+        0.0
+      ],
+      "method.params.consensus_alpha": [
+        1.0,
+        0.35
+      ],
+      "method.params.tie_break": [
+        "none"
+      ],
+      "method.params.adducts": [
+        "extended"
+      ],
+      "method.params.prefilter_floor": [
+        false
+      ]
+    },
+    "select_on": "dev",
+    "confirm_on": "holdout",
+    "metric": "mrr"
+  },
+  "_comment": "One-factor-at-a-time around the consensus retrieval defaults. Select on dev, confirm the single winner once on holdout."
+}

@@ -1,0 +1,211 @@
+{
+  "label": "retrieval",
+  "metric": "mrr",
+  "select_on": "dev",
+  "confirm_on": "holdout",
+  "rows": [
+    {
+      "variant": "base",
+      "param": null,
+      "value": null,
+      "split": "dev",
+      "mrr": 0.7694602135078327,
+      "top1": 0.6706349206349206,
+      "run_id": "20261214T045953Z_retrieval-base-dev_7c3919560f"
+    },
+    {
+      "variant": "ppm=10",
+      "param": "method.params.ppm",
+      "value": "10",
+      "split": "dev",
+      "mrr": 0.7710986213962404,
+      "top1": 0.6706349206349206,
+      "run_id": "20261214T045956Z_retrieval-ppm=10-dev_2c1aa25cc3"
+    },
+    {
+      "variant": "ppm=100",
+      "param": "method.params.ppm",
+      "value": "100",
+      "split": "dev",
+      "mrr": 0.7367153462006403,
+      "top1": 0.6468253968253969,
+      "run_id": "20261214T045959Z_retrieval-ppm=100-dev_d5987ed927"
+    },
+    {
+      "variant": "bin_width=0.01",
+      "param": "method.params.bin_width",
+      "value": "0.01",
+      "split": "dev",
+      "mrr": 0.7439162744222267,
+      "top1": 0.6309523809523809,
+      "run_id": "20261214T050002Z_retrieval-bin_width=0.01-dev_df1e05424d"
+    },
+    {
+      "variant": "bin_width=1.0",
+      "param": "method.params.bin_width",
+      "value": "1.0",
+      "split": "dev",
+      "mrr": 0.773651337639433,
+      "top1": 0.6785714285714286,
+      "run_id": "20261214T050005Z_retrieval-bin_width=1.0-dev_6702524f15"
+    },
+    {
+      "variant": "max_peaks=20",
+      "param": "method.params.max_peaks",
+      "value": "20",
+      "split": "dev",
+      "mrr": 0.7694602135078327,
+      "top1": 0.6706349206349206,
+      "run_id": "20261214T050008Z_retrieval-max_peaks=20-dev_d01078cde6"
+    },
+    {
+      "variant": "max_peaks=300",
+      "param": "method.params.max_peaks",
+      "value": "300",
+      "split": "dev",
+      "mrr": 0.7694602135078327,
+      "top1": 0.6706349206349206,
+      "run_id": "20261214T050010Z_retrieval-max_peaks=300-dev_f59d7d14be"
+    },
+    {
+      "variant": "intensity_power=1.0",
+      "param": "method.params.intensity_power",
+      "value": "1.0",
+      "split": "dev",
+      "mrr": 0.7688839929911359,
+      "top1": 0.6706349206349206,
+      "run_id": "20261214T050013Z_retrieval-intensity_power=1.0-dev_eceb2648f4"
+    },
+    {
+      "variant": "intensity_power=0.25",
+      "param": "method.params.intensity_power",
+      "value": "0.25",
+      "split": "dev",
+      "mrr": 0.7524922553196363,
+      "top1": 0.6408730158730159,
+      "run_id": "20261214T050016Z_retrieval-intensity_power=0.25-dev_99909fb8ee"
+    },
+    {
+      "variant": "mz_power=0.0",
+      "param": "method.params.mz_power",
+      "value": "0.0",
+      "split": "dev",
+      "mrr": 0.7775110086121991,
+      "top1": 0.6845238095238095,
+      "run_id": "20261214T050019Z_retrieval-mz_power=0.0-dev_c48429be56"
+    },
+    {
+      "variant": "consensus_alpha=1.0",
+      "param": "method.params.consensus_alpha",
+      "value": "1.0",
+      "split": "dev",
+      "mrr": 0.7703144904037761,
+      "top1": 0.6706349206349206,
+      "run_id": "20261214T050021Z_retrieval-consensus_alpha=1.0-dev_df5affe3e2"
+    },
+    {
+      "variant": "consensus_alpha=0.35",
+      "param": "method.params.consensus_alpha",
+      "value": "0.35",
+      "split": "dev",
+      "mrr": 0.7689720552815791,
+      "top1": 0.6726190476190477,
+      "run_id": "20261214T050024Z_retrieval-consensus_alpha=0.35-dev_99b3c401cc"
+    },
+    {
+      "variant": "tie_break=none",
+      "param": "method.params.tie_break",
+      "value": "\"none\"",
+      "split": "dev",
+      "mrr": 0.7694692505234485,
+      "top1": 0.6706349206349206,
+      "run_id": "20261214T050027Z_retrieval-tie_break=none-dev_9b8d23149a"
+    },
+    {
+      "variant": "adducts=extended",
+      "param": "method.params.adducts",
+      "value": "\"extended\"",
+      "split": "dev",
+      "mrr": 0.7795461923438113,
+      "top1": 0.6785714285714286,
+      "run_id": "20261214T050030Z_retrieval-adducts=extended-dev_94a06c3726"
+    },
+    {
+      "variant": "prefilter_floor=False",
+      "param": "method.params.prefilter_floor",
+      "value": "false",
+      "split": "dev",
+      "mrr": 0.7704522769998962,
+      "top1": 0.6726190476190477,
+      "run_id": "20261214T050033Z_retrieval-prefilter_floor=False-dev_6d5894a80c"
+    },
+    {
+      "variant": "base",
+      "param": null,
+      "value": null,
+      "split": "holdout",
+      "mrr": 0.7526430327706319,
+      "top1": 0.6578449905482041,
+      "run_id": "20261214T050035Z_retrieval-base-holdout_b62553b66c"
+    },
+    {
+      "variant": "adducts=extended",
+      "param": "method.params.adducts",
+      "value": "\"extended\"",
+      "split": "holdout",
+      "mrr": 0.7701288550768701,
+      "top1": 0.6729678638941399,
+      "run_id": "20261214T050038Z_retrieval-adducts=extended-holdout_68ee51ebde"
+    }
+  ],
+  "confirmation": {
+    "selected": "adducts=extended",
+    "selected_overrides": {
+      "method.params.adducts": "extended"
+    },
+    "base_confirm": {
+      "molecules": 529,
+      "mrr": 0.7526430327706319,
+      "mrr_ci95": [
+        0.720022888395998,
+        0.7807976893013517
+      ],
+      "top1": 0.6578449905482041,
+      "top5": 0.8922495274102079,
+      "top10": 0.9319470699432892,
+      "top25": 0.945179584120983,
+      "lists_over_k": 0,
+      "invalid_smiles": 0,
+      "duplicate_keys": 0,
+      "tied_at_top": 2,
+      "truth_in_library_window": 0.945179584120983,
+      "conditional_mrr": 0.7962963286713286
+    },
+    "selected_confirm": {
+      "molecules": 529,
+      "mrr": 0.7701288550768701,
+      "mrr_ci95": [
+        0.7394341225095005,
+        0.7967075883185287
+      ],
+      "top1": 0.6729678638941399,
+      "top5": 0.9130434782608695,
+      "top10": 0.9546313799621928,
+      "top25": 0.9716446124763705,
+      "lists_over_k": 0,
+      "invalid_smiles": 0,
+      "duplicate_keys": 0,
+      "tied_at_top": 3,
+      "truth_in_library_window": 0.945179584120983,
+      "conditional_mrr": 0.7962963286713286
+    },
+    "paired_difference": {
+      "molecules": 529,
+      "difference": 0.017485822306238186,
+      "ci95": [
+        0.007874921235034657,
+        0.028607435412728418
+      ]
+    }
+  }
+}

@@ -1,0 +1,3 @@
+label,run_id,data_kind,molecules,mrr,mrr_ci_low,mrr_ci_high,top1,top5,truth_in_library_window,conditional_mrr,tied_at_top,runtime_s
+np-copies_kept,20261214T045911Z_np-copies_kept_d78684b248,synthetic,500,0.9241825396825396,0.900838888888889,0.9447896825396825,0.908,0.942,0.954,0.9687448005058069,0,5.191
+np-copies_removed,20261214T045916Z_np-copies_removed_b2ec2e4fa8,synthetic,500,0.5955537240537241,0.5523372161172161,0.6352482112332113,0.516,0.7,0.732,0.8135979836799507,0,4.925

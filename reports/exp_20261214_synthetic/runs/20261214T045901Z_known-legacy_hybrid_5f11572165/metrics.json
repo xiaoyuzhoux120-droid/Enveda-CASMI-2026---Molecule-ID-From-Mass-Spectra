@@ -1,0 +1,39 @@
+{
+  "run_id": "20261214T045901Z_known-legacy_hybrid_5f11572165",
+  "label": "known-legacy_hybrid",
+  "data_kind": "synthetic",
+  "summary": {
+    "molecules": 504,
+    "mrr": 0.7841881553191077,
+    "mrr_ci95": [
+      0.7554636988342346,
+      0.8138075493730256
+    ],
+    "top1": 0.6726190476190477,
+    "top5": 0.9365079365079365,
+    "top10": 0.9742063492063492,
+    "top25": 0.9861111111111112,
+    "lists_over_k": 0,
+    "invalid_smiles": 0,
+    "duplicate_keys": 0,
+    "tied_at_top": 0,
+    "truth_in_library_window": 0.9543650793650794,
+    "conditional_mrr": 0.8131033611802843
+  },
+  "data_stats": {
+    "library_spectra": 22115,
+    "removed_query_spectra": 980,
+    "removed_unknown_masking": 0,
+    "removed_source": 0,
+    "removed_identical_copies": 93,
+    "query_molecules": 504,
+    "query_spectra": 980
+  },
+  "timings_s": {
+    "build_queries_and_library": 0.3,
+    "rank": 2.576,
+    "metrics_and_analysis": 2.094
+  },
+  "runtime_s": 4.995,
+  "config_hash": "5f11572165"
+}

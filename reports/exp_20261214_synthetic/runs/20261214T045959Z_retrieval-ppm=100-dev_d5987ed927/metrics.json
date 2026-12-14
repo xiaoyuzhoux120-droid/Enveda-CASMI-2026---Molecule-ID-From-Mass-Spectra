@@ -1,0 +1,39 @@
+{
+  "run_id": "20261214T045959Z_retrieval-ppm=100-dev_d5987ed927",
+  "label": "retrieval-ppm=100-dev",
+  "data_kind": "synthetic",
+  "summary": {
+    "molecules": 504,
+    "mrr": 0.7367153462006403,
+    "mrr_ci95": [
+      0.7036509612926368,
+      0.7697560651818355
+    ],
+    "top1": 0.6468253968253969,
+    "top5": 0.8452380952380952,
+    "top10": 0.9126984126984127,
+    "top25": 0.9503968253968254,
+    "lists_over_k": 0,
+    "invalid_smiles": 0,
+    "duplicate_keys": 0,
+    "tied_at_top": 1,
+    "truth_in_library_window": 0.9543650793650794,
+    "conditional_mrr": 0.7719428991374694
+  },
+  "data_stats": {
+    "library_spectra": 22115,
+    "removed_query_spectra": 980,
+    "removed_unknown_masking": 0,
+    "removed_source": 0,
+    "removed_identical_copies": 93,
+    "query_molecules": 504,
+    "query_spectra": 980
+  },
+  "timings_s": {
+    "build_queries_and_library": 0.271,
+    "rank": 1.559,
+    "metrics_and_analysis": 1.106
+  },
+  "runtime_s": 2.961,
+  "config_hash": "d5987ed927"
+}

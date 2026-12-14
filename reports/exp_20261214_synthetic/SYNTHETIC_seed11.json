@@ -1,0 +1,12 @@
+{
+  "synthetic": true,
+  "warning": "Simulated data for pipeline validation; not real spectra.",
+  "seed": 11,
+  "library_structures": 6000,
+  "train_spectra": 23416,
+  "test_molecules": 400,
+  "novel_test_molecules": 200,
+  "external_structures": 9400,
+  "duplicate_rate": 0.15,
+  "generator": "casmi_exp/synthetic.py"
+}

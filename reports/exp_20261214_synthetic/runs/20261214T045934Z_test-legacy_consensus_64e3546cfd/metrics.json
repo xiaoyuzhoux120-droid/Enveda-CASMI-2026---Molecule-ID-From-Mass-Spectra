@@ -1,0 +1,33 @@
+{
+  "run_id": "20261214T045934Z_test-legacy_consensus_64e3546cfd",
+  "label": "test-legacy_consensus",
+  "data_kind": "synthetic",
+  "summary": {
+    "molecules": 400,
+    "mrr": 0.4267342171717172,
+    "mrr_ci95": [
+      0.3820555871212121,
+      0.4734373421717172
+    ],
+    "top1": 0.3925,
+    "top5": 0.48,
+    "top10": 0.485,
+    "top25": 0.4875,
+    "lists_over_k": 0,
+    "invalid_smiles": 0,
+    "duplicate_keys": 0,
+    "tied_at_top": 0,
+    "truth_in_library_window": 0.4875,
+    "conditional_mrr": 0.8753522403522402
+  },
+  "data_stats": {
+    "query_molecules": 400
+  },
+  "timings_s": {
+    "build_queries_and_library": 0.013,
+    "rank": 1.277,
+    "metrics_and_analysis": 1.879
+  },
+  "runtime_s": 3.193,
+  "config_hash": "64e3546cfd"
+}

@@ -1,0 +1,41 @@
+{
+  "name": "synthetic_np_known",
+  "seed": 42,
+  "data": {
+    "train": "data_synthetic/train.parquet",
+    "external_structures": "data_synthetic/coconut_structures.parquet",
+    "test": null,
+    "test_labels": null
+  },
+  "protocol": {
+    "kind": "known",
+    "split": "all",
+    "query_source": "enveda-np-examples",
+    "exclude_source_from_library": "enveda-np-examples",
+    "exclude_identical_copies": false,
+    "max_query_molecules": null,
+    "max_spectra_per_molecule": null,
+    "known_query_fraction": 0.5
+  },
+  "method": {
+    "name": "legacy_improved",
+    "params": {
+      "mode": "enhanced"
+    }
+  },
+  "metrics": {
+    "k": 25,
+    "bootstrap": 1000
+  },
+  "analysis": {
+    "plots": true
+  },
+  "output_root": "reports/exp_20261214_synthetic/runs",
+  "ablation": {
+    "grid": {},
+    "select_on": "dev",
+    "confirm_on": "holdout",
+    "metric": "mrr"
+  },
+  "_comment": "Mirrors improved.py --validation: NP-source queries, that source removed from the library."
+}

@@ -1,0 +1,3 @@
+label,run_id,data_kind,molecules,mrr,mrr_ci_low,mrr_ci_high,top1,top5,truth_in_library_window,conditional_mrr,tied_at_top,runtime_s
+unknown-retrieval,20261214T045926Z_unknown-retrieval_37cc51dae3,synthetic,589,0.0,0.0,0.0,0.0,0.0,0.0,,0,4.3
+unknown-legacy_hybrid,20261214T045921Z_unknown-legacy_hybrid_86a081c7ca,synthetic,589,0.2734269646144335,0.2602346825997996,0.28651382947450843,0.0,0.6129032258064516,0.0,,0,5.104
