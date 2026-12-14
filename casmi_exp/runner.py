@@ -37,10 +37,20 @@ def execute(config, label=None, keep_work=False):
         else:
             queries, truth, library_path, stats = data.build(config['data']['train'], protocol,
                                                              config['seed'], run_dir / 'work')
+    problems = methods.query_problems(queries)
+    if problems:
+        if protocol.get('bad_rows', 'error') != 'drop':
+            sample = problems[:5]
+            raise ValueError(f'{len(problems)} malformed query rows (first: {sample}); fix the data or set '
+                             'protocol.bad_rows="drop" to remove them for every method alike')
+        queries = queries.drop(index=[p['row'] for p in problems]).reset_index(drop=True)
+        pd.DataFrame(problems).to_csv(run_dir / 'dropped_query_rows.csv', index=False)
+    stats['dropped_query_rows'] = len(problems)
     method = config['method']
     with timer.stage('rank'):
-        predictions = methods.run(method['name'], queries, library_path,
-                                  config['data'].get('external_structures'), method.get('params'))
+        predictions, method_info = methods.run_with_info(method['name'], queries, library_path,
+                                                         config['data'].get('external_structures'),
+                                                         method.get('params'))
     with timer.stage('metrics_and_analysis'):
         k = config['metrics']['k']
         per = metrics.per_molecule(predictions, truth, k)
@@ -57,6 +67,7 @@ def execute(config, label=None, keep_work=False):
     runtime = time.perf_counter() - started
     result = {'run_id': run_id, 'label': label or config['name'], 'data_kind': env['data_kind'],
               'summary': summary, 'data_stats': stats, 'timings_s': timer.stages,
+              'method_provenance': method_info,
               'runtime_s': round(runtime, 3), 'config_hash': chash}
     write_json(run_dir / 'metrics.json', result)
     if not keep_work and (run_dir / 'work').exists():

@@ -12,10 +12,10 @@ from rdkit import Chem
 from rdkit.Chem import Descriptors
 
 from baseline import ADDUCT_MASS, formula_mass
-from casmi_exp.methods import center_mass, smiles_key
+from casmi_exp.methods import center_info, smiles_key
 from casmi_exp.metrics import bootstrap_ci
 
-GROUPS = ['n_spectra_bin', 'adduct_primary', 'adduct_support', 'ionization_mode', 'instrument_primary',
+GROUPS = ['n_spectra_bin', 'adduct_primary', 'adduct_support', 'center_status_legacy', 'ionization_mode', 'instrument_primary',
           'mass_bin', 'peaks_bin', 'window_candidates_bin', 'truth_in_window', 'center_error_bin',
           'query_source', 'confidence_bin', 'margin_bin']
 
@@ -46,7 +46,9 @@ def features(queries, truth, library_path, ppm=35.0, min_delta=.006):
     source = dict(zip(truth.molecule_id, truth.query_source))
     truth_key = dict(zip(truth.molecule_id, truth.inchikey14))
     for mid, group in queries.groupby('molecule_id', sort=False):
-        center = center_mass(group)
+        legacy = center_info(group)
+        extended = center_info(group, 'extended')
+        center = legacy['center'] if legacy['center'] is not None else extended['center']
         supported = group.adduct.isin(ADDUCT_MASS.keys())
         n_window, in_window = 0, 0
         if center is not None and len(masses):
@@ -62,6 +64,7 @@ def features(queries, truth, library_path, ppm=35.0, min_delta=.006):
                      'ionization_mode': '/'.join(sorted(set(group.ionization_mode.dropna().astype(str)))) or '<missing>',
                      'instrument_primary': group.instrument_type.mode().iat[0] if group.instrument_type.notna().any() else '<missing>',
                      'center_mass': center if center is not None else np.nan,
+                     'center_status_legacy': legacy['status'], 'center_status_extended': extended['status'],
                      'mean_peaks': float(np.mean([len(x) if x is not None else 0 for x in group.ms2_mzs])),
                      'truth_in_library': int(truth_key[mid] in by_key), 'truth_in_window': in_window,
                      'window_candidates': n_window,
@@ -125,7 +128,7 @@ def grouped(frame, repetitions=500, seed=42, skip_constant=True):
 def failure_modes(frame):
     """Mutually exclusive top-level error classes per molecule."""
     def classify(r):
-        if r.get('adduct_support') == 'none':
+        if r.get('center_status_legacy') == 'unparseable' and r['rank'] == 0:
             return 'unsupported_adduct'
         if not r.get('truth_in_library', 1) and r['rank'] == 0:
             return 'structure_not_in_library'

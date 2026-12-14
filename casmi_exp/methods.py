@@ -54,36 +54,93 @@ SPECIAL = {'H': 1.00782503223, 'NH4': 18.03437413, 'HCOO': 44.99765396, 'CH3COO'
 
 
 def parse_adduct(text):
-    """Neutral-mass function for generic adduct strings such as [M+H-H2O]+ or [M+2H]2+."""
+    """Neutral-mass function for adduct strings such as [M+H-H2O]+, [M-2H]2- or [2M+Na]+.
+
+    Returns None (never a silent 0) when the string cannot be parsed reliably: no
+    brackets, no charge sign, unknown element/group, or a zero multiplier/charge.
+    """
     match = ADDUCT_RE.match(text.strip()) if isinstance(text, str) else None
     if not match:
         return None
     multiplier = int(match.group(1) or 1)
     charge = int(match.group(3) or 1)
+    if multiplier < 1 or charge < 1:
+        return None
     sign = 1 if match.group(4) == '+' else -1
     total = 0.0
+    consumed = ''
     for op, count, name in re.findall(r'([+-])(\d*)([A-Za-z][A-Za-z0-9]*)', match.group(2)):
+        consumed += op + count + name
         mass = SPECIAL.get(name)
         if mass is None:
             mass = formula_mass(name)
         if mass is None or not np.isfinite(mass):
             return None
         total += (1 if op == '+' else -1) * int(count or 1) * mass
+    if consumed != match.group(2):
+        return None
     return lambda mz: (mz * charge - total + sign * charge * ELECTRON) / multiplier
 
 
 def neutral_mass(precursor, adduct, table=None):
+    try:
+        precursor = float(precursor)
+    except (TypeError, ValueError):
+        return math.nan
+    if not np.isfinite(precursor) or precursor <= 0:
+        return math.nan
     if table == 'extended':
         fn = parse_adduct(adduct)
-        return fn(precursor) if fn else math.nan
-    return precursor - ADDUCT_MASS.get(adduct, math.nan)
+        value = fn(precursor) if fn else math.nan
+    else:
+        value = precursor - ADDUCT_MASS.get(adduct, math.nan) if isinstance(adduct, str) else math.nan
+    return value if np.isfinite(value) and value > 0 else math.nan
+
+
+def center_info(group, table=None, ppm=35.0, min_delta=0.006):
+    """Median neutral mass plus an explicit status, never a silent 0.
+
+    status: ok (every spectrum gave a mass), partial (some did not), unparseable
+    (none did: center is None), inconsistent (usable masses disagree by more than
+    the candidate window; the median is still returned).
+    """
+    values = np.asarray([neutral_mass(r.precursor_mz, r.adduct, table) for r in group.itertuples()], dtype=float)
+    used = values[np.isfinite(values)]
+    info = {'center': None, 'status': 'unparseable', 'used': int(len(used)), 'total': int(len(values)),
+            'unparsed_adducts': sorted({str(r.adduct) for r, v in zip(group.itertuples(), values)
+                                        if not np.isfinite(v)})}
+    if not len(used):
+        return info
+    center = float(np.median(used))
+    info['center'] = center
+    if used.max() - used.min() > 2 * max(center * ppm * 1e-6, min_delta):
+        info['status'] = 'inconsistent'
+    else:
+        info['status'] = 'ok' if len(used) == len(values) else 'partial'
+    return info
 
 
 def center_mass(group, table=None):
-    values = np.asarray([neutral_mass(float(r.precursor_mz), r.adduct, table) for r in group.itertuples()
-                         if r.precursor_mz is not None], dtype=float)
-    values = values[np.isfinite(values) & (values > 0)]
-    return float(np.median(values)) if len(values) else None
+    return center_info(group, table)['center']
+
+
+def query_problems(queries):
+    """Rows that legacy code cannot process safely (it may raise or misuse them)."""
+    problems = []
+    for r in queries.itertuples():
+        mz, it = r.ms2_mzs, r.ms2_normalized_intensities
+        n_mz = 0 if mz is None else len(mz)
+        n_it = 0 if it is None else len(it)
+        issue = None
+        if mz is None or it is None or not n_mz:
+            issue = 'missing_peaks'
+        elif n_mz != n_it:
+            issue = 'peak_length_mismatch'
+        elif r.precursor_mz is None or not np.isfinite(float(r.precursor_mz)):
+            issue = 'missing_precursor'
+        if issue:
+            problems.append({'molecule_id': r.molecule_id, 'row': r.Index, 'issue': issue})
+    return problems
 
 
 # ---------------------------------------------------------------- legacy baselines
@@ -124,8 +181,10 @@ RETRIEVAL_DEFAULTS = {
 
 
 def vectorize(mzs, intensities, p):
-    mzs = np.asarray(mzs, dtype=np.float64)
-    ints = np.asarray(intensities, dtype=np.float64)
+    if mzs is None or intensities is None:
+        return {}
+    mzs = np.asarray(mzs, dtype=np.float64).ravel()
+    ints = np.asarray(intensities, dtype=np.float64).ravel()
     if mzs.shape != ints.shape:
         return {}
     valid = np.isfinite(mzs) & np.isfinite(ints) & (ints >= p['min_intensity'])
@@ -204,8 +263,8 @@ class Retrieval:
                           np.searchsorted(self.sorted, center + delta, side='right')]
 
     def rank(self, group):
-        center = center_mass(group, self.p['adducts'])
-        idx = self.candidates(center)
+        center = center_info(group, self.p['adducts'], self.p['ppm'], self.p['min_delta'])['center']
+        idx = self.candidates(center)  # unparseable adducts -> no candidates, never mass 0
         if not len(idx):
             return []
         vecs = [vectorize(r.ms2_mzs, r.ms2_normalized_intensities, self.p) for r in group.itertuples()]
@@ -237,6 +296,18 @@ METHODS = {'legacy_baseline': legacy_baseline, 'legacy_consensus': legacy_consen
 
 
 def run(name, queries, library_path, external_path=None, params=None):
+    """Returns predictions; use ``run_with_info`` to also get method provenance."""
+    return run_with_info(name, queries, library_path, external_path, params)[0]
+
+
+def run_with_info(name, queries, library_path, external_path=None, params=None):
     if name not in METHODS:
         raise ValueError(f'Unknown method {name}; choose from {sorted(METHODS)}')
-    return METHODS[name](queries, library_path, external_path, **(params or {}))
+    result = METHODS[name](queries, library_path, external_path, **(params or {}))
+    predictions, info = result if isinstance(result, tuple) else (result, {})
+    if name.startswith('legacy_'):
+        # Legacy scripts silently use neutral mass 0 when no adduct is recognised.
+        unparsed = [mid for mid, g in queries.groupby('molecule_id', sort=False)
+                    if center_info(g)['center'] is None]
+        info = {**info, 'legacy_zero_center_molecules': unparsed}
+    return predictions, info
