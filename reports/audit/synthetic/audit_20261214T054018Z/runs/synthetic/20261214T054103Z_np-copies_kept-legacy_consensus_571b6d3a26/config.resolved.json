@@ -1,0 +1,39 @@
+{
+  "name": "unnamed",
+  "seed": 42,
+  "data": {
+    "train": "data_synthetic/train.parquet",
+    "external_structures": "data_synthetic/coconut_structures.parquet",
+    "test": null,
+    "test_labels": null
+  },
+  "protocol": {
+    "kind": "known",
+    "split": "all",
+    "query_source": "enveda-np-examples",
+    "exclude_source_from_library": "enveda-np-examples",
+    "exclude_identical_copies": false,
+    "max_query_molecules": 200,
+    "max_spectra_per_molecule": null,
+    "known_query_fraction": 0.5,
+    "bad_rows": "drop"
+  },
+  "method": {
+    "name": "legacy_consensus",
+    "params": {}
+  },
+  "metrics": {
+    "k": 25,
+    "bootstrap": 1000
+  },
+  "analysis": {
+    "plots": true
+  },
+  "output_root": "reports/audit/synthetic/audit_20261214T054018Z/runs",
+  "ablation": {
+    "grid": {},
+    "select_on": "dev",
+    "confirm_on": "holdout",
+    "metric": "mrr"
+  }
+}

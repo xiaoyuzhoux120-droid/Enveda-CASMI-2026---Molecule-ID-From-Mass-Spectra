@@ -19,3 +19,15 @@
 关键数值（详见 `docs/EXPERIMENT_PIPELINE_20261214.md` 第 4 节）：known/dev consensus 0.7705、hybrid 0.7842（配对差 +0.0137 [0.0087, 0.0195]）；NP 协议副本保留/去除 0.9242/0.5956；unknown hybrid 0.2734；合成测试 hybrid 0.5558；消融 `adducts=extended` holdout +0.0175 [0.0079, 0.0286]。
 
 未运行：任何真实数据实验（无数据、无凭据）；任何 Kaggle 操作。
+
+## 第二轮（2026-12-14，全部合成数据）
+
+| 时间 (UTC) | 命令 | 结果 | 说明 |
+|---|---|---|---|
+| 05:2x | `python -m casmi_exp neural-smoke` | 3 epoch，dev MRR 0.4276/0.4278/0.4155；ckpt sha256 9df807c2… | 合成冒烟 checkpoint（artifacts/，不入库） |
+| 05:3x | 隔离检查：`split=train` 查询 | 报错：176/200 分子落在训练切分 | 守卫有效 |
+| 05:39 | `python -m casmi_exp suite configs/exp/suite_neural_smoke.json`（提交 614ba57，干净） | known holdout：retrieval 0.7640 / legacy_hybrid 0.7843 / neural_selection 0.7745 / neural_deployment 0.7686；unknown：legacy_hybrid 0.2736 / neural 0.3412 | 同一查询集哈希；32 s |
+| 05:40 | `python -m casmi_exp real-audit --data-dir data_synthetic ... --synthetic-smoke --recipe ...`（614ba57，干净） | NP 副本泄漏 +0.311 [0.255, 0.368]；确定性 known 15/200 列表变化、top1 0；unknown 23/200、top1 2 | 67 s；`reports/audit/synthetic/audit_20261214T054018Z` |
+| 05:4x | `python -m unittest discover -s tests` | 68 项 OK（skipped=1：`No prepared data`） | 新增 25 项 |
+
+两次干净重跑与提交前 scratchpad 运行数值逐位一致。未运行任何真实数据实验或 Kaggle 操作。

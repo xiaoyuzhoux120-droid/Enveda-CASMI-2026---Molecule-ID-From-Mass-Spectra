@@ -1,0 +1,164 @@
+{
+  "offline_audit": "reports/audit/synthetic/audit_20261214T054018Z/offline_audit/audit.json",
+  "validation_runs": {
+    "known-legacy_consensus": {
+      "run_dir": "reports/audit/synthetic/audit_20261214T054018Z/runs/synthetic/20261214T054041Z_known-legacy_consensus_9f708dbedd",
+      "mrr": 0.7807559523809523,
+      "mrr_ci95": [
+        0.7346980654761904,
+        0.824925
+      ],
+      "top1": 0.695,
+      "molecules": 200,
+      "query_set_sha256": "ac925411cbcbb100891effe40ee46e064b4001ea6026cab551371a61b63f7809"
+    },
+    "known-legacy_hybrid": {
+      "run_dir": "reports/audit/synthetic/audit_20261214T054018Z/runs/synthetic/20261214T054044Z_known-legacy_hybrid_62c3e7edb3",
+      "mrr": 0.7946544566544567,
+      "mrr_ci95": [
+        0.7501531593406594,
+        0.8345384844322344
+      ],
+      "top1": 0.695,
+      "molecules": 200,
+      "query_set_sha256": "ac925411cbcbb100891effe40ee46e064b4001ea6026cab551371a61b63f7809"
+    },
+    "known-legacy_hybrid-deterministic": {
+      "run_dir": "reports/audit/synthetic/audit_20261214T054018Z/runs/synthetic/20261214T054048Z_known-legacy_hybrid-deterministic_a7c8670569",
+      "mrr": 0.7937201132201133,
+      "mrr_ci95": [
+        0.7485492798867798,
+        0.8340920183982683
+      ],
+      "top1": 0.695,
+      "molecules": 200,
+      "query_set_sha256": "ac925411cbcbb100891effe40ee46e064b4001ea6026cab551371a61b63f7809"
+    },
+    "unknown-legacy_hybrid": {
+      "run_dir": "reports/audit/synthetic/audit_20261214T054018Z/runs/synthetic/20261214T054052Z_unknown-legacy_hybrid_eb7b86b5e8",
+      "mrr": 0.2574216403436605,
+      "mrr_ci95": [
+        0.2372384851431678,
+        0.2773427890962237
+      ],
+      "top1": 0.0,
+      "molecules": 200,
+      "query_set_sha256": "985513add322779d7acc7d0d2a62ff379e6b89ad2f7addfe92c790be82027b9a"
+    },
+    "unknown-legacy_hybrid-deterministic": {
+      "run_dir": "reports/audit/synthetic/audit_20261214T054018Z/runs/synthetic/20261214T054056Z_unknown-legacy_hybrid-deterministic_dc90aef3db",
+      "mrr": 0.25767164034366047,
+      "mrr_ci95": [
+        0.237600892803447,
+        0.2776182452834833
+      ],
+      "top1": 0.0,
+      "molecules": 200,
+      "query_set_sha256": "985513add322779d7acc7d0d2a62ff379e6b89ad2f7addfe92c790be82027b9a"
+    },
+    "np-copies_removed-legacy_consensus": {
+      "run_dir": "reports/audit/synthetic/audit_20261214T054018Z/runs/synthetic/20261214T054059Z_np-copies_removed-legacy_consensus_a3668ad2b4",
+      "mrr": 0.6065892857142857,
+      "mrr_ci95": [
+        0.5457491071428572,
+        0.6676104166666667
+      ],
+      "top1": 0.525,
+      "molecules": 200,
+      "query_set_sha256": "04072d09af0d151030587577e84d785ba7688aac1324e8397cda992b9aee83d7"
+    },
+    "np-copies_kept-legacy_consensus": {
+      "run_dir": "reports/audit/synthetic/audit_20261214T054018Z/runs/synthetic/20261214T054103Z_np-copies_kept-legacy_consensus_571b6d3a26",
+      "mrr": 0.9175476190476191,
+      "mrr_ci95": [
+        0.8798729166666667,
+        0.9510062499999999
+      ],
+      "top1": 0.895,
+      "molecules": 200,
+      "query_set_sha256": "04072d09af0d151030587577e84d785ba7688aac1324e8397cda992b9aee83d7"
+    },
+    "known-holdout-legacy_hybrid-for-neural0": {
+      "run_dir": "reports/audit/synthetic/audit_20261214T054018Z/runs/synthetic/20261214T054106Z_known-holdout-legacy_hybrid-for-neural0_65b92e0838",
+      "mrr": 0.7842777777777777,
+      "mrr_ci95": [
+        0.7396583333333332,
+        0.8219249999999999
+      ],
+      "top1": 0.665,
+      "molecules": 200,
+      "query_set_sha256": "1e1e0d555c19130f334067748e3bc0edccfa39dc422cf772472e14d9dc0f399f"
+    },
+    "known-holdout-neural0": {
+      "run_dir": "reports/audit/synthetic/audit_20261214T054018Z/runs/synthetic/20261214T054110Z_known-holdout-neural0_7f9b5c2d77",
+      "mrr": 0.774488455988456,
+      "mrr_ci95": [
+        0.7270967352092353,
+        0.8132195977633477
+      ],
+      "top1": 0.67,
+      "molecules": 200,
+      "query_set_sha256": "1e1e0d555c19130f334067748e3bc0edccfa39dc422cf772472e14d9dc0f399f"
+    },
+    "unknown-holdout-legacy_hybrid-for-neural0": {
+      "run_dir": "reports/audit/synthetic/audit_20261214T054018Z/runs/synthetic/20261214T054115Z_unknown-holdout-legacy_hybrid-for-neural0_5f66635cdf",
+      "mrr": 0.27356718850894546,
+      "mrr_ci95": [
+        0.25377763967145256,
+        0.29479478682759447
+      ],
+      "top1": 0.0,
+      "molecules": 200,
+      "query_set_sha256": "75f3f8b696b4fa8939346a6391086aeea1145a8717a2a0b3fc623577ffacf2dc"
+    },
+    "unknown-holdout-neural0": {
+      "run_dir": "reports/audit/synthetic/audit_20261214T054018Z/runs/synthetic/20261214T054119Z_unknown-holdout-neural0_ab0fa7f444",
+      "mrr": 0.34120483141729274,
+      "mrr_ci95": [
+        0.30278417608202346,
+        0.38256699841427483
+      ],
+      "top1": 0.13,
+      "molecules": 200,
+      "query_set_sha256": "75f3f8b696b4fa8939346a6391086aeea1145a8717a2a0b3fc623577ffacf2dc"
+    }
+  },
+  "comparisons": {
+    "determinism_known": {
+      "molecules": 200,
+      "full_list_changed": 15,
+      "top1_changed": 0,
+      "candidate_set_changed": 6,
+      "mrr_difference_deterministic_minus_default": {
+        "molecules": 200,
+        "difference": -0.0009343434343434344,
+        "ci95": [
+          -0.002702020202020202,
+          0.0
+        ]
+      }
+    },
+    "determinism_unknown": {
+      "molecules": 200,
+      "full_list_changed": 23,
+      "top1_changed": 2,
+      "candidate_set_changed": 11,
+      "mrr_difference_deterministic_minus_default": {
+        "molecules": 200,
+        "difference": 0.00024999999999999995,
+        "ci95": [
+          0.0,
+          0.0007499999999999998
+        ]
+      }
+    },
+    "np_copy_leak_kept_minus_removed": {
+      "molecules": 200,
+      "difference": 0.3109583333333334,
+      "ci95": [
+        0.25524791666666663,
+        0.3676166666666665
+      ]
+    }
+  }
+}

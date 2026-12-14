@@ -1,0 +1,47 @@
+{
+  "git_commit": "614ba578f19eed9c2c404dbeaecc89c87befabc0",
+  "git_branch": "claude/admiring-davinci-yaiw3i",
+  "git_dirty": false,
+  "python": "3.12.3",
+  "platform": "Linux-6.18.44-fc-v1607-x86_64-with-glibc2.39",
+  "cpu_count": 4,
+  "packages": {
+    "numpy": "2.5.5",
+    "pandas": "3.1.2",
+    "scipy": "1.18.1",
+    "pyarrow": "26.0.1",
+    "rdkit": "2026.9.3",
+    "scikit-learn": "1.9.1",
+    "torch": "2.15.0",
+    "matplotlib": "3.11.2"
+  },
+  "data_files": {
+    "train": {
+      "sha256": "cbbf2553aea521a78cd3612be5df7f2e9c5fc9adf70c209973f80914a1a977bd",
+      "bytes": 5979786,
+      "partial": false
+    },
+    "external_structures": {
+      "sha256": "aba569eb8a493af77749ec7ec4914b15363dad2456813bd8ee36daa04f8b6413",
+      "bytes": 350791,
+      "partial": false
+    }
+  },
+  "data_kind": "synthetic",
+  "synthetic_marker": {
+    "synthetic": true,
+    "warning": "Simulated data for pipeline validation; not real spectra.",
+    "seed": 7,
+    "library_structures": 6000,
+    "train_spectra": 23188,
+    "test_molecules": 400,
+    "novel_test_molecules": 200,
+    "external_structures": 9400,
+    "duplicate_rate": 0.15,
+    "generator": "casmi_exp/synthetic.py"
+  },
+  "threads": {
+    "OMP_NUM_THREADS": "4",
+    "OPENBLAS_NUM_THREADS": "1"
+  }
+}

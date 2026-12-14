@@ -1,0 +1,105 @@
+{
+  "run_id": "20261214T054001Z_known-neural_deployment_f65e81eff4",
+  "label": "known-neural_deployment",
+  "data_kind": "synthetic",
+  "summary": {
+    "molecules": 200,
+    "mrr": 0.768645202020202,
+    "mrr_ci95": [
+      0.7224994633838384,
+      0.8095784406565656
+    ],
+    "top1": 0.65,
+    "top5": 0.93,
+    "top10": 0.97,
+    "top25": 0.98,
+    "lists_over_k": 0,
+    "invalid_smiles": 0,
+    "duplicate_keys": 0,
+    "tied_at_top": 0,
+    "truth_in_library_window": 0.975,
+    "conditional_mrr": 0.7745078995078996
+  },
+  "data_stats": {
+    "library_spectra": 22757,
+    "removed_query_spectra": 390,
+    "removed_unknown_masking": 0,
+    "removed_source": 0,
+    "removed_identical_copies": 41,
+    "query_molecules": 200,
+    "query_spectra": 390,
+    "dropped_query_rows": 0,
+    "query_set_sha256": "1e1e0d555c19130f334067748e3bc0edccfa39dc422cf772472e14d9dc0f399f"
+  },
+  "timings_s": {
+    "build_queries_and_library": 0.283,
+    "isolation_check": 0.015,
+    "rank": 2.091,
+    "metrics_and_analysis": 2.27
+  },
+  "method_provenance": {
+    "path": "artifacts/neural_smoke/synthetic/deployment_recipe.json",
+    "format": "deployment",
+    "family": "fingerprint",
+    "recipe_sha256": "fb98d4e4c90cd3d1d3eb90ec804fda74e06fc9addccd2b57ff027ad05caedabb",
+    "checkpoints": [
+      {
+        "path": "artifacts/neural_smoke/synthetic/casmi_ml_root/runs/metadata_42/model.pt",
+        "sha256": "9df807c26f9a352ba287602ddd7d458c63a1ed2f8f01d3b6f5eb76209eb267ec",
+        "family": "fingerprint",
+        "architecture": "metadata",
+        "epoch": 2,
+        "config_sha256": "d549089ff85ea54a7df9b891d210d592938c0a8ddb4b5670d48f42cff7f6f21f",
+        "preprocessing_sha256": "c37922e0075fba7d1faf6668a6a7d353f6c08e65243d7b0e9d94e34458c2c683",
+        "split_seed": 42,
+        "final_refit": false
+      }
+    ],
+    "training_splits": [
+      "train",
+      "dev"
+    ],
+    "training_splits_basis": "conservative default for deployment recipes",
+    "selection_splits": [
+      "dev"
+    ],
+    "split_seeds": [
+      42
+    ],
+    "unknown_split_seed": false,
+    "recipe_config_sha256": "b9744c61cff95e12a8d9fc664d1e8b8b172aad31748ed8614473eafd9df15999",
+    "deployment_report": {
+      "molecules": 200,
+      "protected_molecules": 176,
+      "neural_molecules": 24,
+      "config": {
+        "name": "synthetic_smoke",
+        "kind": "free_top1",
+        "base": "coconut15",
+        "threshold": 0.5,
+        "weight": 0.75
+      },
+      "checkpoint_sha256": "9df807c26f9a352ba287602ddd7d458c63a1ed2f8f01d3b6f5eb76209eb267ec",
+      "router": null,
+      "direct_ranker": null,
+      "candidate_expansion": null,
+      "seconds": 2.0727660730000252,
+      "note": "Visible-output consistency is not evidence of leaderboard improvement."
+    }
+  },
+  "isolation": {
+    "training_splits": [
+      "train",
+      "dev"
+    ],
+    "basis": "conservative default for deployment recipes",
+    "query_molecules_by_casmi_ml_split": {
+      "holdout": 183,
+      "diagnostic": 17
+    },
+    "query_split_used_for_selection": false,
+    "checked_molecules": 200
+  },
+  "runtime_s": 4.689,
+  "config_hash": "f65e81eff4"
+}

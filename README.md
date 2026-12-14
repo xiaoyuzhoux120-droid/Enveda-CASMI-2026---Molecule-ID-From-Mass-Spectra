@@ -13,7 +13,10 @@ provenance (git commit, package versions, data checksums, timings), grouped erro
 (CSV + PNG) and one-factor ablations (select on dev, confirm once on holdout). In this session no
 competition data was available, so every reported number comes from clearly marked **synthetic**
 data. Chinese write-ups: [pipeline map and audit](docs/PIPELINE_MAP_20261214.md),
-[pipeline guide and results](docs/EXPERIMENT_PIPELINE_20261214.md), `PROGRESS.md`, `EXPERIMENT_LOG.md`.
+[pipeline guide and results](docs/EXPERIMENT_PIPELINE_20261214.md),
+[round 2: frozen neural recipes, real-data audit, edge cases](docs/ROUND2_ENGINEERING_20261214.md), `PROGRESS.md`, `EXPERIMENT_LOG.md`.
+With real data, start with `python -m casmi_exp real-audit --data-dir data --external <coconut parquet>`
+(read-only audit + offline validation, no submission); a manual Kaggle notebook is in `kaggle_audit/`.
 
 ```bash
 .venv/bin/python -m casmi_exp synth --out data_synthetic --molecules 6000 --test-molecules 400 --decoys 3000

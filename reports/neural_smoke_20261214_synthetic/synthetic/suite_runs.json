@@ -1,0 +1,8 @@
+{
+  "known-retrieval": "reports/neural_smoke_20261214_synthetic/synthetic/20261214T053948Z_known-retrieval_f856491bca",
+  "known-legacy_hybrid": "reports/neural_smoke_20261214_synthetic/synthetic/20261214T053952Z_known-legacy_hybrid_fd22582582",
+  "known-neural_selection": "reports/neural_smoke_20261214_synthetic/synthetic/20261214T053956Z_known-neural_selection_aa8cbc3cc6",
+  "known-neural_deployment": "reports/neural_smoke_20261214_synthetic/synthetic/20261214T054001Z_known-neural_deployment_f65e81eff4",
+  "unknown-legacy_hybrid": "reports/neural_smoke_20261214_synthetic/synthetic/20261214T054006Z_unknown-legacy_hybrid_a89908bede",
+  "unknown-neural_selection": "reports/neural_smoke_20261214_synthetic/synthetic/20261214T054010Z_unknown-neural_selection_b579e934ed"
+}

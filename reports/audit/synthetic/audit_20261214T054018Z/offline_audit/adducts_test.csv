@@ -1,0 +1,7 @@
+adduct,spectra,legacy_supported,parseable_extended
+[M+H]+,699,True,True
+[M-H]-,331,True,True
+[M+Na]+,163,True,True
+[M+NH4]+,65,True,True
+[M+H-H2O]+,46,False,True
+[M+2H]2+,40,False,True

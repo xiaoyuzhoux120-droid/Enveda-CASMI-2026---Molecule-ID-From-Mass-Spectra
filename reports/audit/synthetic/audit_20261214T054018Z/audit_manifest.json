@@ -1,0 +1,16 @@
+{
+  "data_kind": "synthetic",
+  "inputs": {
+    "train": "data_synthetic/train.parquet",
+    "test": "data_synthetic/test.parquet",
+    "external": "data_synthetic/coconut_structures.parquet"
+  },
+  "git_commit": "614ba578f19eed9c2c404dbeaecc89c87befabc0",
+  "git_dirty": false,
+  "max_query_molecules": 200,
+  "recipes": [
+    "artifacts/neural_smoke/synthetic/selection.json"
+  ],
+  "validation": true,
+  "note": "No test-set predictions are produced or submitted."
+}

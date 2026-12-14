@@ -1,0 +1,219 @@
+{
+  "audit_version": 1,
+  "started_unix": 1797226818.751919,
+  "inputs": {
+    "train": "data_synthetic/train.parquet",
+    "test": "data_synthetic/test.parquet",
+    "external": "data_synthetic/coconut_structures.parquet"
+  },
+  "environment": {
+    "python": "3.12.3",
+    "platform": "Linux-6.18.44-fc-v1607-x86_64-with-glibc2.39",
+    "machine": "x86_64",
+    "processor": "x86_64",
+    "numpy": "2.5.5",
+    "pandas": "3.1.2",
+    "pyarrow": "26.0.1",
+    "numpy_runtime": "[{'numpy_version': '2.5.5',\n  'python': '3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]',\n  'uname': uname_result(system='Linux', node='vm', release='6.18.44-fc-v1607', version='#1 SMP PREEMPT_DYNAMIC @0', machine='x86_64')},\n {'simd_extensions': {'baseline': ['X86_V2'],\n                      'found': ['X86_V3', 'X86_V4', 'AVX512_ICL', 'AVX512_SPR'],\n                      'not_found': []}},\n {'ignore_floating_point_errors_in_matmul': False},\n {'architecture': 'SkylakeX',\n  'filepath': '/home/user/Enveda-CASMI-2026---Molecule-ID-From-Mass-Spectra/.venv/lib/python3.12/site-packages/numpy.libs/libscipy_openblas64_-4b78795a.so',\n  'internal_api': 'openblas',\n  'num_threads': 1,\n  'prefix': 'libscipy_openblas',\n  'threading_layer': 'pthreads',\n  'user_api': 'blas',\n  'version': '0.3.34.237.2'}]\n",
+    "cpu_count": 4
+  },
+  "synthetic_marker": {
+    "synthetic": true,
+    "warning": "Simulated data for pipeline validation; not real spectra.",
+    "seed": 7,
+    "library_structures": 6000,
+    "train_spectra": 23188,
+    "test_molecules": 400,
+    "novel_test_molecules": 200,
+    "external_structures": 9400,
+    "duplicate_rate": 0.15,
+    "generator": "casmi_exp/synthetic.py"
+  },
+  "file_hashes": {
+    "train": {
+      "path": "data_synthetic/train.parquet",
+      "bytes": 5979786,
+      "sha256": "cbbf2553aea521a78cd3612be5df7f2e9c5fc9adf70c209973f80914a1a977bd",
+      "partial": false
+    },
+    "test": {
+      "path": "data_synthetic/test.parquet",
+      "bytes": 364428,
+      "sha256": "f746a42625a985574dc6911e6c1a9baee6ad74c88aeb237eb1c7e5d1651afe42",
+      "partial": false
+    },
+    "external": {
+      "path": "data_synthetic/coconut_structures.parquet",
+      "bytes": 350791,
+      "sha256": "aba569eb8a493af77749ec7ec4914b15363dad2456813bd8ee36daa04f8b6413",
+      "partial": false
+    }
+  },
+  "schema": {
+    "train": {
+      "rows": 23188,
+      "row_groups": 1,
+      "columns": {
+        "spectrum_id": "number",
+        "inchikey14": "string",
+        "normalized_smiles": "string",
+        "ingest_lib": "string",
+        "molecular_formula": "string",
+        "ms2_mzs": "list",
+        "ms2_normalized_intensities": "list",
+        "precursor_mz": "number",
+        "adduct": "string",
+        "ionization_mode": "string",
+        "instrument_type": "string",
+        "collision_energy_ev": "list",
+        "precursor_error_ppm": "number"
+      },
+      "missing_required": [],
+      "type_mismatches": {},
+      "ok": true
+    },
+    "test": {
+      "rows": 1344,
+      "row_groups": 1,
+      "columns": {
+        "molecule_id": "string",
+        "ms2_mzs": "list",
+        "ms2_normalized_intensities": "list",
+        "precursor_mz": "number",
+        "adduct": "string",
+        "ionization_mode": "string",
+        "instrument_type": "string",
+        "collision_energy_ev": "list",
+        "precursor_error_ppm": "number"
+      },
+      "missing_required": [],
+      "type_mismatches": {},
+      "ok": true
+    },
+    "external": {
+      "rows": 9400,
+      "row_groups": 1,
+      "columns": {
+        "canonical_smiles": "string",
+        "exact_mass": "number",
+        "inchikey": "string"
+      },
+      "missing_required": [],
+      "type_mismatches": {},
+      "ok": true
+    }
+  },
+  "row_quality": {
+    "train": {
+      "rows": 23188
+    },
+    "test": {
+      "rows": 1344
+    }
+  },
+  "duplicates": {
+    "train_rows_with_signature": 23188,
+    "train_distinct_spectra": 21582,
+    "train_duplicate_rows": 1606,
+    "signatures_in_multiple_sources": 1606,
+    "signatures_with_conflicting_inchikey14": 0,
+    "enveda-np-examples_spectra": 1701,
+    "enveda-np-examples_spectra_copied_in_other_sources": 742,
+    "enveda-np-examples_molecules_with_a_copied_spectrum": 407,
+    "top_source_pairs_sharing_spectra": {
+      "enveda-np-examples | synth-lib-b": 742,
+      "synth-lib-a | synth-lib-copy": 622,
+      "synth-lib-b | synth-lib-copy": 242
+    },
+    "test_spectra": 1344,
+    "test_spectra_identical_to_a_train_spectrum": 0,
+    "test_molecules_with_an_identical_train_spectrum": 0,
+    "test_internal_duplicate_spectra": 0,
+    "note": "Copies of validation queries left in the reference library inflate known-spectrum validation; test==train copies are legitimate competition signal, reported for context."
+  },
+  "adducts": {
+    "train_spectra": 23188,
+    "train_distinct_adducts": 6,
+    "train_spectra_legacy_unsupported": 1582,
+    "train_spectra_unparseable_even_extended": 0,
+    "test_spectra": 1344,
+    "test_distinct_adducts": 6,
+    "test_spectra_legacy_unsupported": 86,
+    "test_spectra_unparseable_even_extended": 0
+  },
+  "train_groups": {
+    "train_molecules": 6000,
+    "molecules_with_1_spectrum": 772,
+    "molecules_with_2plus_spectra (known-protocol eligible)": 5228,
+    "enveda-np-examples_molecules": 500,
+    "enveda-np-examples_known_via_other_sources": 480,
+    "enveda-np-examples_known_after_removing_identical_copies": 370,
+    "enveda-np-examples_only_unknown_proxy": 20
+  },
+  "test_groups": {
+    "mass_candidates_in_train": 368,
+    "no_train_structure_in_window": 24,
+    "no_center_legacy_adducts": 8
+  },
+  "test_center_status": {
+    "legacy": {
+      "ok": 322,
+      "partial": 70,
+      "unparseable": 8
+    },
+    "extended": {
+      "ok": 400
+    }
+  },
+  "structure_keys": {
+    "status": "ok",
+    "rdkit": "2026.09.3",
+    "train_pairs": 6000,
+    "train_smiles_with_multiple_keys": 0,
+    "train_keys_with_multiple_smiles": 0,
+    "train_bad_key_format": 0,
+    "train_checked": 6000,
+    "train_unparseable_smiles": 0,
+    "train_key_mismatch": 0,
+    "train_mismatch_examples": [],
+    "external_checked": 9400,
+    "external_unparseable_smiles": 0,
+    "external_key_mismatch": 0,
+    "external_mismatch_examples": [],
+    "note": "Local scoring compares the first InChIKey block of predicted SMILES with the label; mismatches mean key-based and SMILES-based scoring disagree."
+  },
+  "sort_determinism": {
+    "note": "Compare *_sha256 between environments: different default_argsort_sha256 for the same input_sha256 means equal-mass ties are ordered differently, so legacy scripts can emit different rankings for exact score ties (deterministic=True removes this dependence).",
+    "legacy_records": {
+      "array": "baseline.load_candidates retained record masses",
+      "length": 6075,
+      "tied_values": 536,
+      "rows_in_ties": 6052,
+      "default_argsort_sha256": "e76ef188b23e8997c049fe0ae96a1231ed4f7cb6e76444a7edf66ab2cd565d44",
+      "stable_argsort_sha256": "c45de2801f627983d615dde6a43abacdf3ab8eca6cbaa0caa4f7a462bfbab5ea",
+      "positions_default_vs_stable_differ": 5513,
+      "input_sha256": "825cd47be41fac211123631fdb27842cef1bf61f4729d228cbde2df69923d03d"
+    },
+    "external": {
+      "array": "hybrid coconut exact_mass",
+      "length": 9400,
+      "tied_values": 1691,
+      "rows_in_ties": 7073,
+      "default_argsort_sha256": "b7061523f17c2c121c5687040495465f6d114ef16980c8655ddcd6b926482614",
+      "stable_argsort_sha256": "e151ac28c1dcfe237d300b893ed3bb3e77da8a006d1b21de6453f6f72c410061",
+      "positions_default_vs_stable_differ": 5433,
+      "input_sha256": "8a522bd66882abe1078f0f3d707934af15918606d3cadd7aaf3f5433286d383f"
+    },
+    "all_train_formula_masses": {
+      "array": "all train formula masses",
+      "length": 23188,
+      "tied_values": 2738,
+      "rows_in_ties": 22983,
+      "default_argsort_sha256": "581ecd57d34027c7d99c2dcdbc11422c242a210658ddb2a888d430994e13af31",
+      "stable_argsort_sha256": "8e4451db8fecb8d25175f0eb6129f36dbf6ff15b5608ae053b5248b9d5b4c0f0",
+      "positions_default_vs_stable_differ": 20282,
+      "input_sha256": "961d2590bfc090130e8616c232296b45cb169dc6cf66a9e7d0deb48df43c181f"
+    }
+  },
+  "seconds": 20.6
+}

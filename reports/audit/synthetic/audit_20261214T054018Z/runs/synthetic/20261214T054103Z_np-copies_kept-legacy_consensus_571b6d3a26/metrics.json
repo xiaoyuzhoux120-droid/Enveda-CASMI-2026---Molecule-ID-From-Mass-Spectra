@@ -1,0 +1,48 @@
+{
+  "run_id": "20261214T054103Z_np-copies_kept-legacy_consensus_571b6d3a26",
+  "label": "np-copies_kept-legacy_consensus",
+  "data_kind": "synthetic",
+  "summary": {
+    "molecules": 200,
+    "mrr": 0.9175476190476191,
+    "mrr_ci95": [
+      0.8798729166666667,
+      0.9510062499999999
+    ],
+    "top1": 0.895,
+    "top5": 0.945,
+    "top10": 0.95,
+    "top25": 0.955,
+    "lists_over_k": 0,
+    "invalid_smiles": 0,
+    "duplicate_keys": 0,
+    "tied_at_top": 0,
+    "truth_in_library_window": 0.965,
+    "conditional_mrr": 0.9508265482358746
+  },
+  "data_stats": {
+    "library_spectra": 21487,
+    "removed_query_spectra": 676,
+    "removed_unknown_masking": 0,
+    "removed_source": 1025,
+    "removed_identical_copies": 0,
+    "query_molecules": 200,
+    "query_spectra": 676,
+    "dropped_query_rows": 0,
+    "query_set_sha256": "04072d09af0d151030587577e84d785ba7688aac1324e8397cda992b9aee83d7"
+  },
+  "timings_s": {
+    "build_queries_and_library": 0.301,
+    "rank": 0.933,
+    "metrics_and_analysis": 1.879
+  },
+  "method_provenance": {
+    "legacy_zero_center_molecules": [
+      "q_899a7c548fc73387",
+      "q_1db10d0c04d69c6a"
+    ]
+  },
+  "isolation": null,
+  "runtime_s": 3.153,
+  "config_hash": "571b6d3a26"
+}

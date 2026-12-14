@@ -1,0 +1,5 @@
+failure_mode,molecules,share
+correct_top1,179,0.895
+ranked_2_to_25,12,0.06
+structure_not_in_library,7,0.035
+unsupported_adduct,2,0.01
