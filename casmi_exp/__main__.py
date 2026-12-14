@@ -41,6 +41,16 @@ def main(argv=None):
     p.add_argument('--architecture', default='metadata')
     p.add_argument('--epochs', type=int, default=3)
     p.add_argument('--seconds', type=float, default=300)
+    p = sub.add_parser('real-audit', help='offline audit + validation of the real data (no test predictions)')
+    p.add_argument('--data-dir', default='data')
+    p.add_argument('--external', default='external/coconut_structures.parquet')
+    p.add_argument('--out-root', default='reports/audit')
+    p.add_argument('--max-query-molecules', type=int, default=300)
+    p.add_argument('--no-validation', action='store_true', help='only the data audit')
+    p.add_argument('--recipe', action='append', default=[], help='frozen neural recipe(s), evaluated on holdout')
+    p.add_argument('--hash-limit', type=int, default=None, help='hash only the first N bytes of each file')
+    p.add_argument('--synthetic-smoke', action='store_true', help='allow SYNTHETIC data; output filed as synthetic')
+    sub.add_parser('build-kaggle-notebook', help='regenerate kaggle_audit/casmi_offline_audit.ipynb')
     p = sub.add_parser('audit-copies', help='count byte-identical spectra across sources')
     p.add_argument('--train', default='data/train.parquet')
     p.add_argument('--query-source', default='enveda-np-examples')
@@ -82,6 +92,20 @@ def main(argv=None):
         from casmi_exp.neural_smoke import build
         result = build(args.data, args.out, args.architecture, args.epochs, args.seconds)
         print(json.dumps({k: v for k, v in result.items() if k != 'training'}, indent=2))
+    elif args.command == 'real-audit':
+        import sys
+        from casmi_exp.offline_audit import MissingInputs
+        from casmi_exp.real_audit import run
+        try:
+            root, _ = run(args.data_dir, args.external, args.out_root, args.max_query_molecules,
+                          not args.no_validation, args.recipe, args.synthetic_smoke, args.hash_limit)
+        except MissingInputs as error:
+            print(error, file=sys.stderr)
+            sys.exit(2)
+        print(f'audit written to {root}')
+    elif args.command == 'build-kaggle-notebook':
+        from casmi_exp.kaggle_notebook import build
+        print(build())
     elif args.command == 'audit-copies':
         from casmi_exp.audit import audit_copies
         print(json.dumps(audit_copies(args.train, args.query_source), indent=2))

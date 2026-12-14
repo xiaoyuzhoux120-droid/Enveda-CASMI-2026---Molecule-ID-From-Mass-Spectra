@@ -56,8 +56,8 @@ def summarize(frame, k=25, repetitions=1000, seed=42):
 
 def paired_difference(a, b, repetitions=2000, seed=42):
     """Bootstrap CI of mean(a - b) over molecules shared by both per-molecule frames."""
-    joined = a.set_index('molecule_id')[['reciprocal_rank']].join(
-        b.set_index('molecule_id')[['reciprocal_rank']], lsuffix='_a', rsuffix='_b', how='inner')
+    joined = a[['molecule_id', 'reciprocal_rank']].merge(
+        b[['molecule_id', 'reciprocal_rank']], on='molecule_id', how='inner', suffixes=('_a', '_b'))
     diff = (joined.reciprocal_rank_a - joined.reciprocal_rank_b).to_numpy()
     return {'molecules': int(len(diff)), 'difference': float(diff.mean()) if len(diff) else None,
             'ci95': bootstrap_ci(diff, repetitions, seed)}
