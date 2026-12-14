@@ -31,6 +31,10 @@ def main(argv=None):
     p = sub.add_parser('audit-keys', help='check supplied inchikey14 against RDKit keys of normalized_smiles')
     p.add_argument('--train', default='data/train.parquet')
     p.add_argument('--sample', type=int, default=20000)
+    p = sub.add_parser('paired', help='paired bootstrap differences between runs (A minus B)')
+    p.add_argument('--suite-runs', required=True, help='suite_runs.json mapping label -> run dir')
+    p.add_argument('--pair', action='append', required=True, metavar='LABEL_A:LABEL_B')
+    p.add_argument('--output', required=True)
     p = sub.add_parser('audit-copies', help='count byte-identical spectra across sources')
     p.add_argument('--train', default='data/train.parquet')
     p.add_argument('--query-source', default='enveda-np-examples')
@@ -55,6 +59,19 @@ def main(argv=None):
     elif args.command == 'audit-keys':
         from casmi_exp.audit import audit_keys
         print(json.dumps(audit_keys(args.train, args.sample), indent=2))
+    elif args.command == 'paired':
+        import pandas as pd
+        from casmi_exp.metrics import paired_difference
+        runs = json.loads(open(args.suite_runs).read())
+        rows = []
+        for pair in args.pair:
+            a, b = pair.split(':')
+            d = paired_difference(pd.read_csv(f'{runs[a]}/per_molecule.csv'), pd.read_csv(f'{runs[b]}/per_molecule.csv'))
+            rows.append({'a': a, 'b': b, 'molecules': d['molecules'], 'mrr_difference': d['difference'],
+                         'ci95_low': d['ci95'][0], 'ci95_high': d['ci95'][1]})
+        table = pd.DataFrame(rows)
+        table.to_csv(args.output, index=False)
+        print(table.to_string(index=False))
     elif args.command == 'audit-copies':
         from casmi_exp.audit import audit_copies
         print(json.dumps(audit_copies(args.train, args.query_source), indent=2))

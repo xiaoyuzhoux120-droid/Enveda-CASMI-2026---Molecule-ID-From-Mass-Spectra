@@ -78,13 +78,18 @@ def execute(config, label=None, keep_work=False):
     return run_dir, result, per
 
 
-def ablate(config, label=None):
+def ablate(config, label=None, produced=None):
     """One-factor-at-a-time grid on ``select_on``; the single best variant (strictly
     better than the base on the selection metric) is then confirmed once on ``confirm_on``."""
     spec = config['ablation']
     label = label or config['name']
     metric = spec.get('metric', 'mrr')
     rows = []
+    produced = {} if produced is None else produced
+    def run_variant(c, run_label):  # records every ablation run dir by label
+        run_dir, result, per = execute(c, run_label)
+        produced[run_label] = str(run_dir)
+        return run_dir, result, per
 
     def variant(overrides, split):
         c = copy.deepcopy(config)
@@ -93,14 +98,14 @@ def ablate(config, label=None):
             cfg.set_dotted(c, key, value)
         return c
 
-    base_dir, base, _ = execute(variant({}, spec['select_on']), f'{label}-base-{spec["select_on"]}')
+    base_dir, base, _ = run_variant(variant({}, spec['select_on']), f'{label}-base-{spec["select_on"]}')
     rows.append({'variant': 'base', 'param': None, 'value': None, 'split': spec['select_on'],
                  metric: base['summary'][metric], 'top1': base['summary']['top1'], 'run_id': base['run_id']})
     best = ('base', {}, base['summary'][metric])
     for param, values in spec['grid'].items():
         for value in values:
             name = f'{param.split(".")[-1]}={value}'
-            _, result, _ = execute(variant({param: value}, spec['select_on']), f'{label}-{name}-{spec["select_on"]}'.replace('/', '_'))
+            _, result, _ = run_variant(variant({param: value}, spec['select_on']), f'{label}-{name}-{spec["select_on"]}'.replace('/', '_'))
             score = result['summary'][metric]
             rows.append({'variant': name, 'param': param, 'value': json.dumps(value), 'split': spec['select_on'],
                          metric: score, 'top1': result['summary']['top1'], 'run_id': result['run_id']})
@@ -110,12 +115,12 @@ def ablate(config, label=None):
     out.mkdir(parents=True, exist_ok=True)
     confirmation = None
     if spec.get('confirm_on'):
-        _, base_c, base_rows = execute(variant({}, spec['confirm_on']), f'{label}-base-{spec["confirm_on"]}')
+        _, base_c, base_rows = run_variant(variant({}, spec['confirm_on']), f'{label}-base-{spec["confirm_on"]}')
         rows.append({'variant': 'base', 'param': None, 'value': None, 'split': spec['confirm_on'],
                      metric: base_c['summary'][metric], 'top1': base_c['summary']['top1'], 'run_id': base_c['run_id']})
         confirmation = {'selected': best[0], 'selected_overrides': best[1], 'base_confirm': base_c['summary']}
         if best[1]:
-            _, sel_c, sel_rows = execute(variant(best[1], spec['confirm_on']), f'{label}-{best[0]}-{spec["confirm_on"]}')
+            _, sel_c, sel_rows = run_variant(variant(best[1], spec['confirm_on']), f'{label}-{best[0]}-{spec["confirm_on"]}')
             rows.append({'variant': best[0], 'param': next(iter(best[1])), 'value': json.dumps(next(iter(best[1].values()))),
                          'split': spec['confirm_on'], metric: sel_c['summary'][metric],
                          'top1': sel_c['summary']['top1'], 'run_id': sel_c['run_id']})
@@ -126,9 +131,9 @@ def ablate(config, label=None):
     write_json(out / 'ablation.json', {'label': label, 'metric': metric, 'select_on': spec['select_on'],
                                        'confirm_on': spec.get('confirm_on'), 'rows': rows,
                                        'confirmation': confirmation})
-    from casmi_exp.plots import compare_methods
-    sel = table[table.split == spec['select_on']].assign(label=lambda t: t.variant)
-    compare_methods(sel, out / 'ablation.png', metric, f'{label}: one-factor ablation on {spec["select_on"]}')
+    from casmi_exp.plots import ablation_delta
+    sel = table[table.split == spec['select_on']]
+    ablation_delta(sel, out / 'ablation_delta.png', metric, f'{label}: one-factor ablation on {spec["select_on"]}')
     return table, confirmation
 
 
@@ -173,7 +178,7 @@ def suite(path, output_root=None):
         produced[item['label']] = str(run_dir)
     for item in spec.get('ablations', []):
         overrides = [f'{k}={json.dumps(v)}' for k, v in item.get('set', {}).items()]
-        ablate(cfg.load(item['config'], overrides + [f'output_root={json.dumps(root)}']), item['label'])
+        ablate(cfg.load(item['config'], overrides + [f'output_root={json.dumps(root)}']), item['label'], produced)
     for name, labels in spec.get('comparisons', {}).items():
         compare([produced[l] for l in labels], Path(root) / f'compare_{name}')
     write_json(Path(root) / 'suite_runs.json', produced)

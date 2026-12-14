@@ -104,3 +104,26 @@ def compare_groups(long, group, path, title=''):
     ax.legend(frameon=False, fontsize=7, loc='upper left', bbox_to_anchor=(1, 1))
     ax.set_title(title or group, loc='left', color=TEXT)
     _save(fig, path)
+
+
+def ablation_delta(table, path, metric='mrr', title=''):
+    """Difference from the base run per variant (zero line), on the selection split."""
+    base = float(table.loc[table.variant == 'base', metric].iloc[0])
+    part = table[table.variant != 'base'].reset_index(drop=True)
+    delta = part[metric] - base
+    fig, ax = plt.subplots(figsize=(7, .32 * len(part) + 1))
+    y = np.arange(len(part))
+    ax.barh(y, delta, height=.6, color=[SERIES[0] if d >= 0 else SERIES[1] for d in delta])
+    for i, d in enumerate(delta):
+        ax.text(d, i, f' {d:+.4f}' if d >= 0 else f'{d:+.4f} ', va='center',
+                ha='left' if d >= 0 else 'right', color=TEXT)
+    ax.axvline(0, color=MUTED, linewidth=.8)
+    ax.set_yticks(y, part.variant)
+    ax.invert_yaxis()
+    lim = max(float(abs(delta).max()) * 1.6, 1e-3)
+    ax.set_xlim(-lim, lim)
+    ax.set_xlabel(f'{metric} minus base ({base:.4f}); blue = better, orange = worse')
+    ax.grid(axis='x', color=GRID, linewidth=.6)
+    ax.set_axisbelow(True)
+    ax.set_title(title, loc='left', color=TEXT)
+    _save(fig, path)
