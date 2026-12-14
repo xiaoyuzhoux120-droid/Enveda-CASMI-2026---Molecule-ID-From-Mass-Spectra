@@ -6,17 +6,21 @@ The other presets change only what the original does at rank 1:
 
   mass_guard  a reference may only be promoted if the monoisotopic mass of its structure (RDKit, from the
               SMILES that would be written) agrees with the query spectrum's neutral mass from its adduct
-              (20 ppm + 0.005 Da). The original matches on precursor m/z and polarity only, so a
-              [M+H]+ reference can be promoted for an [M+Na]+ query 21.98 Da away. A structure whose mass
-              differs from the measured neutral mass can never be the answer, so this guard removes only
-              promotions that are certainly wrong (given correct adduct labels). If the query adduct or the
-              reference SMILES cannot be parsed, the guard does not apply (original behaviour).
+              (20 ppm + 0.005 Da; structure mass after neutralisation and largest-fragment selection). The
+              original matches on precursor m/z and polarity only, so a [M+H]+ reference can be promoted for
+              an [M+Na]+ query 21.98 Da away. The guard blocks a promotion that would have scored only if
+              (a) the query's adduct label is wrong, (b) its precursor error exceeds the tolerance, or (c) the
+              metric counts a structure as the answer although its neutral largest fragment has another mass.
+              It is therefore no worse than the original only under those conditions (see
+              adduct_mass_calibration.py and overlay_calibration.py, which measure them on train). If the
+              query adduct or the reference SMILES cannot be parsed, the guard does not apply.
   dedupe      'string' (original): the promoted SMILES is removed from the list only if the same string is
               there. 'metric': every entry with the same metric identity (stereo removed, RDKit tautomer
-              canonical, InChIKey first block; the identity cell 38 asserts unique) is removed. Under the
-              competition metric this can only move later entries up. With 'string', an existing entry
-              written as a different SMILES stays in the list, which also makes cell 38's
-              "duplicate metric identity" assertion fail and the notebook stop.
+              canonical, InChIKey first block; the identity cell 38 asserts unique) is removed. It differs from
+              the original only where the original leaves two entries of one identity in the list; no later
+              layer removes duplicates, so in a competition rerun cell 38 then stops the notebook (no score).
+  require_parseable  references whose SMILES do not parse are skipped (the original would write them at rank 1,
+              which cell 38 also rejects).
   metric      'cosine_sqrt' (original: sqrt intensities, 0.015 Da, greedy one-to-one) or 'entropy'
               (weighted spectral entropy, Li et al. 2021: relative floor 0.002, top 256 peaks, 0.01 Da,
               greedy one-to-one) - the setting calibrated on train.parquet in research/spectral_matching
@@ -39,11 +43,11 @@ PRESETS = {
     'baseline': dict(metric='cosine_sqrt', tau=0.80, frag_tol=0.015, k_peaks=4, lib_tau=0.90,
                      mass_guard=False, dedupe='string'),
     'guarded': dict(metric='cosine_sqrt', tau=0.80, frag_tol=0.015, k_peaks=4, lib_tau=0.90,
-                    mass_guard=True, dedupe='metric'),
+                    mass_guard=True, dedupe='metric', require_parseable=True),
     'entropy070': dict(metric='entropy', tau=0.70, frag_tol=0.01, k_peaks=4, lib_tau=0.90,
-                       mass_guard=True, dedupe='metric'),
+                       mass_guard=True, dedupe='metric', require_parseable=True),
     'entropy065': dict(metric='entropy', tau=0.65, frag_tol=0.01, k_peaks=4, lib_tau=0.90,
-                       mass_guard=True, dedupe='metric'),
+                       mass_guard=True, dedupe='metric', require_parseable=True),
 }
 MASS_PPM, MASS_DA = 20.0, 0.005
 ELECTRON = 0.00054857990
@@ -100,20 +104,31 @@ def _rdkit():
     from rdkit.Chem import Descriptors
     from rdkit.Chem.MolStandardize import rdMolStandardize
     RDLogger.DisableLog('rdApp.*')
-    return Chem, Descriptors, rdMolStandardize.TautomerEnumerator()
+    return Chem, Descriptors, rdMolStandardize
 
 
 class Structures:
     """Cached structure mass and metric identity (same rule as FRP5 cell 38's _rel_identity)."""
 
     def __init__(self):
-        self.chem, self.desc, self.taut = _rdkit()
+        self.chem, self.desc, std = _rdkit()
+        self.taut = std.TautomerEnumerator()
+        self.uncharger, self.largest = std.Uncharger(), std.LargestFragmentChooser()
         self.mass, self.ident = {}, {}
 
     def exact_mass(self, smi):
+        """Monoisotopic mass of the largest fragment after neutralisation, so that a protonated or salt form of a
+        structure (same metric identity, e.g. C[NH+](C)C vs CN(C)C) gets the neutral structure's mass. Permanent
+        charges (quaternary N) stay; RDKit then subtracts the electron mass, which the tolerance absorbs."""
         if smi not in self.mass:
-            mol = self.chem.MolFromSmiles(smi)
-            self.mass[smi] = None if mol is None else float(self.desc.ExactMolWt(mol))
+            v = None
+            try:
+                mol = self.chem.MolFromSmiles(smi)
+                if mol is not None:
+                    v = float(self.desc.ExactMolWt(self.uncharger.uncharge(self.largest.choose(mol))))
+            except Exception:
+                v = None
+            self.mass[smi] = v
         return self.mass[smi]
 
     def identity(self, smi):
@@ -322,6 +337,10 @@ def best_match(q_list, sorted_refs, prec_array, cfg, structures=None, cache=None
                 continue
             if exclude is not None and exclude(ref):
                 continue
+            if cfg.get('require_parseable') and structures.identity(ref[5]) is None:
+                if counters is not None:
+                    counters['unparseable'] = counters.get('unparseable', 0) + 1
+                continue
             if cfg['mass_guard'] and not mass_agrees(q['neutral'], structures.exact_mass(ref[5])):
                 if counters is not None:
                     counters['guarded'] = counters.get('guarded', 0) + 1
@@ -369,7 +388,8 @@ def rerank(sub, queries, refs, lib_max, cfg, structures=None):
         except Exception:
             new_smis = smis
         out.append(';'.join(new_smis) if new_smis else smiles_str)
-    audit = dict(hits=hits, promoted=promoted, mass_guard_skipped_pairs=counters.get('guarded', 0))
+    audit = dict(hits=hits, promoted=promoted, mass_guard_skipped_pairs=counters.get('guarded', 0),
+                 unparseable_skipped_pairs=counters.get('unparseable', 0))
     return out, audit, rows
 
 
@@ -401,7 +421,7 @@ def run(work='/kaggle/working', inp='/kaggle/input', preset='baseline', log=prin
     if not refs:
         log('[apex-extlib] No external reference spectra available; keeping submission untouched.')
         return None
-    needs_rdkit = cfg['mass_guard'] or cfg['dedupe'] == 'metric'
+    needs_rdkit = cfg['mass_guard'] or cfg['dedupe'] == 'metric' or cfg.get('require_parseable')
     structures = Structures() if needs_rdkit else None
     new_smiles, audit, rows = rerank(sub, queries, refs, lib_max, cfg, structures)
     res_df = sub.copy()

@@ -40,7 +40,7 @@ class VariantTests(unittest.TestCase):
         cls.manifest = bv.build()
 
     def test_only_intended_cells_change(self):
-        expect = {'guarded': [27], 'entropy070': [27], 'resilient': [38], 'guarded_resilient': [27, 38], 'entropy070_resilient': [27, 38]}
+        expect = {'guarded': [27], 'entropy070': [27], 'resilient': [38], 'guarded_resilient': [27, 38], 'entropy070_resilient': [27, 38], 'cell22fix_resilient': [22, 38]}
         for name, info in self.manifest['variants'].items():
             self.assertEqual(info['changed_baseline_code_cells'], expect[name], name)
             nb = json.loads((bv.HERE.parent / info['notebook']).read_text(encoding='utf-8'))
@@ -48,6 +48,18 @@ class VariantTests(unittest.TestCase):
             code = ''.join(''.join(c['source']) for c in nb['cells'] if c['cell_type'] == 'code')
             for bad in ['competitions submit', 'kaggle.json', 'KAGGLE_KEY', 'KAGGLE_API_TOKEN']:
                 self.assertNotIn(bad, code)
+
+    def test_cell22fix_is_switches_plus_patch(self):
+        from kaggle_frp5 import cell_patches as cp
+        info = self.manifest['variants']['cell22fix_resilient']
+        nb = json.loads((bv.HERE.parent / info['notebook']).read_text(encoding='utf-8'))
+        cell = ''.join(nb['cells'][1 + bv.MERGE_CELL]['source'])
+        original = ''.join(BASE['cells'][bv.MERGE_CELL]['source'])
+        self.assertTrue(cell.endswith(cp.patch_cell22(original)))
+        self.assertIn('PXM_F2_FILTER = True', cell)
+        self.assertIn('PXM_F4_FIRST_FINITE_NM = True', cell)
+        self.assertNotIn('MASS_WATER_ADDUCTS', ''.join(nb['cells'][1 + 21]['source']))
+        compile(cell, 'cell22', 'exec')
 
     def test_overlay_cell_compiles_and_pins_source(self):
         cell = bv.overlay_cell('guarded')
@@ -103,11 +115,13 @@ class CalibrationNotebookTests(unittest.TestCase):
         for c in nb['cells'][1:]:
             compile(''.join(c['source']), 'cell', 'exec')
         code = ''.join(''.join(c['source']) for c in nb['cells'] if c['cell_type'] == 'code')
-        for name in ['overlay_v2.py', 'overlay_calibration.py']:
+        for name in ['overlay_v2.py', 'overlay_calibration.py', 'adduct_mass_calibration.py']:
             self.assertIn(bv.sha((bv.HERE / name).read_text(encoding='utf-8')), code)
         run_cell = ''.join(nb['cells'][2]['source'])
         self.assertIn('cal.run(', run_cell)
         self.assertNotIn('submission', run_cell)
+        self.assertIn('amc.run(', ''.join(nb['cells'][3]['source']))
+        self.assertNotIn('submission', ''.join(nb['cells'][3]['source']))
         for bad in ['competitions submit', 'kaggle.json', 'KAGGLE_KEY', 'KAGGLE_API_TOKEN', 'http://', 'https://']:
             self.assertNotIn(bad, code)
         meta = json.loads((path.parent / 'kernel-metadata.json').read_text())

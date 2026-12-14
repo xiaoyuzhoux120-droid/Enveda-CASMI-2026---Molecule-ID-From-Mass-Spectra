@@ -39,6 +39,19 @@
 
 所有第二轮分数均为合成数据，不是比赛提升。未创建 Kaggle 运行、未提交预测、未读凭据、未用付费算力、未改 main。
 
+## 第四轮（cell 21/22 F2–F4、guarded 断言核查）
+
+| 项 | 状态 | 产出 |
+|---|---|---|
+| F2 cell 22 不可解析/评分口径重复条目 | 在真实 cell 源码上复现；可回退修复 `PXM_F2_FILTER` | `kaggle_frp5/cell_patches.py`，变体 `cell22fix_resilient` |
+| F3 cell 21 失水加合物 | 复现；补丁已实现但**明确排除**（会移动第 1 名，无校准） | `MASS_WATER_ADDUCTS`（默认关闭） |
+| F4 LOTUS 第一张谱 nm | 复现；可回退修复 `PXM_F4_FIRST_FINITE_NM` | 同上 |
+| guarded“不会降低 MRR” | **不成立为无条件结论**：带电/成盐写法会被旧守卫误拦（已修：去电荷最大片段质量）；标签错误仍是代价情形；不可解析参考不再提升 | `overlay_v2.py`，`GuardConditionTests` |
+| 挂载数据校准入口 | 交付，**未实测** | `adduct_mass_calibration.py`，并入 `calibration/` notebook cell 4 |
+| 测试 | 93 项 OK（skip 1） | 见 `docs/ROUND4_CELL21_22_GUARD_20261214.md` |
+
+无任何真实数据新结果；未运行 Kaggle，未提交，未读凭据。
+
 ## 阻塞与未完成
 
 - **真实数据不可用**：容器内没有 `data/train.parquet`、COCONUT、PubChemLite，也没有 Kaggle 凭据。所有数值都来自合成数据。
@@ -46,6 +59,8 @@
 - 按要求未改 main、未合并、未创建或提交 Kaggle 预测、未使用付费算力。
 
 ## 下次从哪里继续
+
+- 第四轮后：校准 notebook 现在还输出 `adduct_mass/`；判读规则见 `docs/ROUND4_CELL21_22_GUARD_20261214.md` 第 3 节。变体候选新增 `cell22fix_resilient`（风险最低，但无榜单结果）。
 
 - 第三轮后：先在 Kaggle CPU 上手动运行 `kaggle_frp5/calibration/` 的 notebook，把输出放到 `reports/frp5_overlay/real/`；再决定是否提交变体（建议顺序 resilient → guarded_resilient → entropy070_resilient）。比赛最终截止 2026-12-14 23:59 UTC。
 

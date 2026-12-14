@@ -225,3 +225,36 @@ class CalibrationTests(unittest.TestCase):
             self.assertEqual(t.loc[('cosine_guard', 0.8), 'truth_removed_false'], 0.0)
             self.assertEqual(t.loc[('entropy_guard', 0.7), 'truth_removed_false'], 0.0)
             self.assertTrue((root / 'cal' / 'best_matches.csv').exists())
+
+
+class GuardConditionTests(unittest.TestCase):
+    def test_protonated_and_salt_forms_get_neutral_mass(self):
+        s = ov.Structures()
+        self.assertAlmostEqual(s.exact_mass('C[NH+](C)C'), s.exact_mass('CN(C)C'), places=6)
+        self.assertEqual(s.identity('C[NH+](C)C'), s.identity('CN(C)C'))      # metric treats them as one answer
+        self.assertAlmostEqual(s.exact_mass('CC(=O)[O-].[Na+]'), s.exact_mass('CC(=O)O'), places=6)
+        # trimethylamine [M+H]+ at 60.08078: the protonated library spelling passes the guard
+        q = ov.adduct_neutral_mass(59.073499 + PROTON, '[M+H]+')
+        self.assertTrue(ov.mass_agrees(q, s.exact_mass('C[NH+](C)C')))
+        # permanent cation [M]+ : electron mass is inside the tolerance
+        self.assertTrue(ov.mass_agrees(ov.adduct_neutral_mass(74.096426, '[M]+'), s.exact_mass('C[N+](C)(C)C')))
+
+    def test_wrong_adduct_label_is_where_the_guard_can_cost(self):
+        # caffeine measured as [M+Na]+ but labelled [M+H]+: the label's neutral mass is 21.98 Da too high, so the
+        # guard blocks the correct caffeine reference that the original overlay (m/z only) would promote.
+        s = ov.Structures()
+        q = ov.adduct_neutral_mass(CAFFEINE_MASS + 22.989218, '[M+H]+')
+        self.assertFalse(ov.mass_agrees(q, s.exact_mass(CAFFEINE_A)))
+
+    def test_unparseable_reference_is_skipped(self):
+        o = np.argsort(PEAKS)                       # loaders sort peaks by m/z; the kernels rely on it
+        mz, it = np.array(PEAKS)[o], np.array(INTENS)[o]
+        refs = [(1, 195.0877, mz, it, '', 'C1CC', 194.08), (1, 195.0877, mz, it * 0.9, '', CAFFEINE_A, 194.08)]
+        sorted_refs, prec = ov.sort_refs(refs)
+        q = [dict(mz=mz, it=it, prec=195.0877, mode=1, adduct='[M+H]+',
+                  neutral=CAFFEINE_MASS)]
+        s = ov.Structures()
+        base = ov.best_match(q, sorted_refs, prec, ov.PRESETS['baseline'])
+        guarded = ov.best_match(q, sorted_refs, prec, ov.PRESETS['guarded'], s)
+        self.assertEqual(base[2], 'C1CC')            # original keeps the first equal-score reference
+        self.assertEqual(guarded[2], CAFFEINE_A)

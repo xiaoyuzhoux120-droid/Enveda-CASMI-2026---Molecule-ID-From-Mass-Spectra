@@ -45,3 +45,14 @@
 
 后台静态审查（层审查报告）：F1 cell 38 会把任何层失败变成整次运行失败（已核对第 40–49 行）；F2–F5 见报告。
 未运行：任何真实数据实验、Kaggle 运行或提交。
+
+## 第四轮（2026-12-14，UTC）
+
+| 时间 | 命令 | 结果 | 备注 |
+|---|---|---|---|
+| 16:xx | `python -m unittest tests.test_frp5_cell_patches` | 真实 cell 22 源码：原版输出 `CCO;CCN;OCC`（cell 38 重复断言失败），F2 开启后为 `CCO;CCN`；F4 开启后补出 `GLUCOSE;FRUCTOSE`；开关关闭时逐字节一致；cell 21 F3 复现 | 手工小样本 |
+| 17:xx | RDKit 核对守卫质量 | `C[NH+](C)C` 旧质量 60.0808 vs 中性 59.0735（同 IK14）→ 改为去电荷最大片段质量 | |
+| 17:3x | `python kaggle_frp5/build_variants.py` | 新变体 `cell22fix_resilient`（改 cell 22, 38）；校准 notebook 加 cell 4 | |
+| 17:3x | `python -m unittest discover -s tests` | 93 项 OK（skipped=1） | |
+
+未运行：任何真实数据实验、Kaggle 运行或提交。`adduct_mass_calibration.py` 只在手工 train 上测过。

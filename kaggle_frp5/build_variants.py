@@ -1,5 +1,5 @@
-"""Build FRP5 variant notebooks that differ from the 0.495 baseline in exactly one code cell (27, the extlib
-rank-1 overlay), replaced by kaggle_frp5/overlay_v2.py with a preset. Nothing is pushed to Kaggle: the user
+"""Build FRP5 variant notebooks that differ from the 0.495 baseline only in the code cells listed in CELL_CHANGES
+(27: extlib rank-1 overlay via kaggle_frp5/overlay_v2.py; 38: resilient checks; 22: F2/F4 via cell_patches.py). Nothing is pushed to Kaggle: the user
 uploads and runs these by hand (see kaggle_frp5/README.md).
 
     python kaggle_frp5/build_variants.py      # writes kaggle_frp5/variants/<name>/ and variants/manifest.json
@@ -16,6 +16,7 @@ BASE_META = HERE / 'baseline' / 'kernel-metadata.json'
 OUT = HERE / 'variants'
 OVERLAY_CELL = 27
 CHECKS_CELL = 38
+MERGE_CELL = 22
 # cell 38 lines (1-based) whose assert becomes a recorded warning: input pins, layer configuration and layer status.
 # Kept as asserts: RDKit version, columns/row coverage, SMILES validity, list length and metric-identity uniqueness,
 # and "checks never change the ranking" - the properties of the file that is scored.
@@ -38,11 +39,27 @@ VARIANTS = {
                           'The guarded overlay (cell 27) and the resilient checks (cell 38) together.'),
     'entropy070_resilient': ('casmi26-frp5-entropy070-resilient-20261214',
                              'The entropy070 overlay (cell 27) and the resilient checks (cell 38) together.'),
+    'cell22fix_resilient': ('casmi26-frp5-cell22fix-resilient-20261214',
+                            'Cell 22 (layer review F2, F4; kaggle_frp5/cell_patches.py) with the resilient checks: '
+                            'entries with an unparseable SMILES or a repeated metric identity are dropped from the merged '
+                            'list (in the original they make cell 38 stop a competition rerun), and LOTUS fill takes a '
+                            'molecule\'s neutral mass from its first spectrum with a finite mass. F3 (water-loss adducts '
+                            'in cell 21) is not enabled. Byte-identical cell-22 output where neither case occurs.'),
 }
 CELL_CHANGES = {'guarded': {OVERLAY_CELL: 'guarded'}, 'entropy070': {OVERLAY_CELL: 'entropy070'},
                 'resilient': {CHECKS_CELL: 'resilient'},
                 'guarded_resilient': {OVERLAY_CELL: 'guarded', CHECKS_CELL: 'resilient'},
-                'entropy070_resilient': {OVERLAY_CELL: 'entropy070', CHECKS_CELL: 'resilient'}}
+                'entropy070_resilient': {OVERLAY_CELL: 'entropy070', CHECKS_CELL: 'resilient'},
+                'cell22fix_resilient': {MERGE_CELL: 'f2f4', CHECKS_CELL: 'resilient'}}
+
+
+def merge_cell(old):
+    import importlib.util
+    spec = importlib.util.spec_from_file_location('frp5_cell_patches', HERE / 'cell_patches.py')
+    cp = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(cp)
+    return ('# FRP5 cell 22 with layer-review fixes F2 and F4 (kaggle_frp5/cell_patches.py); F3 stays off.\n'
+            'PXM_F2_FILTER = True\nPXM_F4_FIRST_FINITE_NM = True\n' + cp.patch_cell22(old))
 
 
 def resilient_checks(src):
@@ -105,6 +122,7 @@ def build():
     original = ''.join(base['cells'][OVERLAY_CELL]['source'])
     assert original.startswith('# ===== 0.500 APEX OVERLAY'), 'baseline cell 27 is not the overlay'
     assert ''.join(base['cells'][CHECKS_CELL]['source']).startswith('# Reproduction checks only'), 'cell 38 moved'
+    assert ''.join(base['cells'][MERGE_CELL]['source']).startswith('LIB_MAX = {}'), 'cell 22 moved'
     meta = json.loads(BASE_META.read_text())
     manifest = {'baseline_notebook_sha256': hashlib.sha256(BASELINE.read_bytes()).hexdigest(),
                 'overlay_v2_sha256': sha(module_source()), 'variants': {}}
@@ -113,7 +131,12 @@ def build():
         for index, change in CELL_CHANGES[preset].items():
             cell = nb['cells'][index]
             old = ''.join(cell['source'])
-            new = overlay_cell(change) if index == OVERLAY_CELL else resilient_checks(old)
+            if index == OVERLAY_CELL:
+                new = overlay_cell(change)
+            elif index == MERGE_CELL:
+                new = merge_cell(old)
+            else:
+                new = resilient_checks(old)
             cell['source'] = new.splitlines(keepends=True)
             cell['outputs'] = []
             cell['execution_count'] = None
@@ -146,7 +169,8 @@ CAL_SLUG = 'casmi26-frp5-overlay-calibration-20261214'
 def calibration_notebook():
     """Manual Kaggle notebook (CPU, internet off): calibrate the overlay on the attached real libraries.
     Attach the competition data plus the two overlay libraries of FRP5 (extlib GNPS rebuild, MassBank harmonized)."""
-    files = {name: (HERE / name).read_text(encoding='utf-8') for name in ['overlay_v2.py', 'overlay_calibration.py']}
+    files = {name: (HERE / name).read_text(encoding='utf-8') for name in ['overlay_v2.py', 'overlay_calibration.py',
+                                                                     'adduct_mass_calibration.py']}
     setup = ['import hashlib, sys\nfrom pathlib import Path\n', "CODE = Path('/kaggle/working/frp5cal')\n",
              'CODE.mkdir(parents=True, exist_ok=True)\n']
     for name, text in files.items():
@@ -160,6 +184,9 @@ def calibration_notebook():
            "print('train:', trains[0])\n"
            "summary, table = cal.run(trains[0], '/kaggle/input', molecules=600, seed=20261214,\n"
            "                         out='/kaggle/working/overlay_calibration')\n")
+    run_adduct = ("import adduct_mass_calibration as amc\n"
+                  "# label-vs-formula mass error per adduct: mass-guard cost bound and cell-21 band fit (layer review F3)\n"
+                  "amc.run(trains[0], '/kaggle/working/adduct_mass')\n")
     md = ('# FRP5 overlay calibration on the real attached libraries (read-only)\n\n'
           'Measures how often the extlib rank-1 overlay promotes the right structure (train timsTOF molecules whose '
           'structure is in the library), and how often it promotes a wrong one (truth removed / novel structures), '
@@ -169,12 +196,15 @@ def calibration_notebook():
           '`samartalwar/casmi-2026-spectral-library-massbankharmonized` (the overlay\'s two libraries in FRP5).\n'
           '2. CPU session is enough; run all. Expect minutes to tens of minutes for 600 molecules.\n'
           '3. Download `/kaggle/working/overlay_calibration/` (summary.json, calibration_table.csv, '
-          'best_matches.csv) and keep it under `reports/frp5_overlay/real/` in the repository.\n')
+          'best_matches.csv) and `/kaggle/working/adduct_mass/` (summary.json, adduct_mass_table.csv) and keep them '
+          'under `reports/frp5_overlay/real/` in the repository.\n')
     nb = {'cells': [{'cell_type': 'markdown', 'metadata': {}, 'source': md.splitlines(keepends=True)},
                     {'cell_type': 'code', 'metadata': {}, 'execution_count': None, 'outputs': [],
                      'source': setup},
                     {'cell_type': 'code', 'metadata': {}, 'execution_count': None, 'outputs': [],
-                     'source': run.splitlines(keepends=True)}],
+                     'source': run.splitlines(keepends=True)},
+                    {'cell_type': 'code', 'metadata': {}, 'execution_count': None, 'outputs': [],
+                     'source': run_adduct.splitlines(keepends=True)}],
           'metadata': {'kernelspec': {'display_name': 'Python 3', 'language': 'python', 'name': 'python3'}},
           'nbformat': 4, 'nbformat_minor': 5}
     d = HERE / 'calibration'

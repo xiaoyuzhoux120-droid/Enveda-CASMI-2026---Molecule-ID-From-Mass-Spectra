@@ -44,16 +44,19 @@ Calibration: the hidden test is fixed, and the 0.495 rerun passed cell 38. So da
 - Cell 22's own asserts (l.278–279) check string uniqueness only, so they do not catch either case.
 - This did not fire in the 0.495 rerun: upstream lists are identity-deduplicated by the frozen `safe_extend` and consensus.
 - Fix: drop step 3 and skip `k == ''`. Duplicates and unparseable strings can never score, so the change is MRR-neutral, and it removes a fatal path.
+- **Round 4 correction:** "MRR-neutral" holds at cell 22's output only. FR 3-25 and the neighbour network z-score within each list, so removing entries can reorder later layers; end to end it is a conditional claim. Status: reproduced on the real cell source, opt-in fix `PXM_F2_FILTER` in `kaggle_frp5/cell_patches.py` (filter after all fills, no refill), variant `cell22fix_resilient`.
 
 ### F3 — Low, missed signal: the mass prior ignores the water-loss adducts in the competition's vocabulary
 - Cell 21 `_ADD` (l.10–11) has 7 adducts. `[M-H2O+H]+`, `[M-2H2O+H]+` and `[M-H2O-H]-` map to NaN; they are present in `baseline.ADDUCT_MASS` (R1).
 - Molecules whose spectra are all water-loss adducts get no `MASS_PEN`, no `MASS_PPM` and no rank-1 mass rule (cell 24 l.40).
 - The other values match the repo constants to within 3e-6 Da. NaN is filtered (`np.isfinite`), so there is no silent zero mass. This is a missed opportunity, not a harmful defect.
 - Extending the table is not provably positive: the rank-1 rule moves leaders, so it needs a board or panel test.
+- **Round 4 status:** reproduced on the real cell source (water-loss-only molecule absent from `MASS_PPM`). Opt-in switch `MASS_WATER_ADDUCTS` exists but is **excluded from every variant**; `kaggle_frp5/adduct_mass_calibration.py` measures on train whether the cell-21 ppm band fits these adducts (not run here).
 
 ### F4 — Low: the cell-22 LOTUS index uses only the first spectrum's `nm`
 - `drop_duplicates('molecule_id')` (l.164) keeps the first row. If that row's `nm` is NaN (adduct unknown to the base `ADDUCTS`), the molecule gets no LOTUS backfill even when other spectra have a valid `nm` (R6).
 - Fix: use the median of the finite `nm` values. LOTUS fills only vacant tail slots and is identity-checked, so the fix is provably non-negative for MRR and cannot create a cell-38 duplicate.
+- **Round 4 correction:** non-negative at cell 22's output only (new entries go after existing ones); downstream FR/network rescoring can lift an added candidate above the truth, so end to end it is conditional. Implemented as the first *finite* `nm` (keeps the original's first-row rule where it is finite) behind `PXM_F4_FIRST_FINITE_NM`, variant `cell22fix_resilient`.
 
 ### F5 — Info / design risk, not proven harmful
 - Cell 26 lock1 keeps the plain N-1c leader, not the input leader. `rerank_lists` can move rank 1 (`base_top1_changed`); `lock_rank1` locks relative to `base_output`. This is consistent with the cell-0 text ("step-4 leader kept"), so it is not a broken claim.

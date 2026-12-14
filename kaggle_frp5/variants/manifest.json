@@ -1,10 +1,10 @@
 {
  "baseline_notebook_sha256": "9e1e1cfd64d2c0ec99c466fea0aeadb4297796c92f2885b8ef4c916e0927a753",
- "overlay_v2_sha256": "e34c6e273518eb77633385532adf5152e8ce8e2736ea76dc41cfb7ec76ed8251",
+ "overlay_v2_sha256": "263fb4bd48f782935d4c34ed834138ec6c6f2318d73339545807669538ab4177",
  "variants": {
   "guarded": {
    "notebook": "kaggle_frp5/variants/guarded/casmi26-frp5-overlay-guarded-20261214.ipynb",
-   "sha256": "e66be765e9ecd598826a0f3e03fd8337d93148e6fe7ad2817f2a4d854b3b2d5c",
+   "sha256": "15e3d74828240182b68244ac97c6c8a45f5123a0e7dcfd33d10dacea15c5e3fe",
    "changed_baseline_code_cells": [
     27
    ],
@@ -12,7 +12,7 @@
   },
   "entropy070": {
    "notebook": "kaggle_frp5/variants/entropy070/casmi26-frp5-overlay-entropy070-20261214.ipynb",
-   "sha256": "2a12f279f2c9554bfe538fa5eb7472f2630f956c708fdcce55cc672a9d0aab10",
+   "sha256": "563964f767d3d4947ccbacbc56deef65876f7bb3c6817f658eed41a34ea609c8",
    "changed_baseline_code_cells": [
     27
    ],
@@ -28,7 +28,7 @@
   },
   "guarded_resilient": {
    "notebook": "kaggle_frp5/variants/guarded_resilient/casmi26-frp5-guarded-resilient-20261214.ipynb",
-   "sha256": "0468aeec9e62842076b2765a4837d3350edda441bf78a5f1d82663c444d56283",
+   "sha256": "350d01baf67f8045f6ad8f95209afb5aa6976ca1bbbd13fcf0150810facc5e44",
    "changed_baseline_code_cells": [
     27,
     38
@@ -37,12 +37,21 @@
   },
   "entropy070_resilient": {
    "notebook": "kaggle_frp5/variants/entropy070_resilient/casmi26-frp5-entropy070-resilient-20261214.ipynb",
-   "sha256": "92d902578f02fde39ef0e32008045f82247b0dcb840eb1224997bd2522e1b69c",
+   "sha256": "66642d094372142d00bcdcf9f5bd0c3e748d65ef43e2ef1de8f21ad2a54be664",
    "changed_baseline_code_cells": [
     27,
     38
    ],
    "note": "The entropy070 overlay (cell 27) and the resilient checks (cell 38) together."
+  },
+  "cell22fix_resilient": {
+   "notebook": "kaggle_frp5/variants/cell22fix_resilient/casmi26-frp5-cell22fix-resilient-20261214.ipynb",
+   "sha256": "ba54250a65cbac404fa4f744348798e532dbec5bcdd7d3f17a1b27ecf4daa7b2",
+   "changed_baseline_code_cells": [
+    22,
+    38
+   ],
+   "note": "Cell 22 (layer review F2, F4; kaggle_frp5/cell_patches.py) with the resilient checks: entries with an unparseable SMILES or a repeated metric identity are dropped from the merged list (in the original they make cell 38 stop a competition rerun), and LOTUS fill takes a molecule's neutral mass from its first spectrum with a finite mass. F3 (water-loss adducts in cell 21) is not enabled. Byte-identical cell-22 output where neither case occurs."
   }
  }
 }
